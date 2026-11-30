@@ -96,6 +96,13 @@ typedef enum
 	WEAPON_FIRING
 } weaponstate_t;
 
+// modified grapple states
+	typedef enum {
+		CTF_GRAPPLE_STATE_FLY,
+		CTF_GRAPPLE_STATE_PULL,
+		CTF_GRAPPLE_STATE_HANG
+	} ctfgrapplestate_t;
+
 typedef enum
 {
 	AMMO_BULLETS,
@@ -233,6 +240,8 @@ typedef struct
 #define WEAP_HYPERBLASTER		9 
 #define WEAP_RAILGUN			10
 #define WEAP_BFG				11
+// custom weapons
+	#define WEAP_GRAPPLE			12
 
 typedef struct gitem_s
 {
@@ -736,6 +745,8 @@ void fire_grenade2 (edict_t *self, vec3_t start, vec3_t aimdir, int damage, int 
 void fire_rocket (edict_t *self, vec3_t start, vec3_t dir, int damage, int speed, float damage_radius, int radius_damage);
 void fire_rail (edict_t *self, vec3_t start, vec3_t aimdir, int damage, int kick);
 void fire_bfg (edict_t *self, vec3_t start, vec3_t dir, int damage, int speed, float damage_radius);
+// custom weapons
+	void CTFFireGrapple(edict_t* self, vec3_t start, vec3_t dir, int damage, int speed, int effect);
 
 //
 // g_ptrail.c
@@ -784,6 +795,8 @@ void G_SetSpectatorStats (edict_t *ent);
 void G_CheckChaseStats (edict_t *ent);
 void ValidateSelectedItem (edict_t *ent);
 void DeathmatchScoreboardMessage (edict_t *client, edict_t *killer);
+// custom hud
+	void GrappleTimer(edict_t *grapple, edict_t *player, float timer);
 
 //
 // g_pweapon.c
@@ -963,6 +976,13 @@ struct gclient_s
 
 	edict_t		*chase_target;		// player we are chasing
 	qboolean	update_chase;		// need to update chase info?
+
+	// modified grapple hook attributes
+		void		*ctf_grapple;		// entity of grapple
+		int			ctf_grapplestate;		// true if pulling
+		float		ctf_grapplereleasetime;	// time of grapple release
+		float		ctf_regentime;		// regen tech
+		float		grappleTimer;
 };
 
 
@@ -1115,6 +1135,10 @@ struct edict_s
 	monsterinfo_t	monsterinfo;
 
 	// custom entity attributes
-	int			slowDown;
-};
+		// candy apple
+		int			slowDown;
 
+		// claw machine
+		float		countdown;
+		float		timer;
+};

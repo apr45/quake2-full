@@ -466,6 +466,12 @@ void G_SetStats (edict_t *ent)
 		ent->client->ps.stats[STAT_TIMER_ICON] = gi.imageindex ("p_rebreather");
 		ent->client->ps.stats[STAT_TIMER] = (ent->client->breather_framenum - level.framenum)/10;
 	}
+	// grapple hook timer
+		else if (ent->client->ctf_grapple) {
+			ent->client->ps.stats[STAT_TIMER_ICON] = gi.imageindex("p_invulnerability");
+			ent->client->ps.stats[STAT_TIMER] = ent->client->grappleTimer;
+			return;
+		}
 	else
 	{
 		ent->client->ps.stats[STAT_TIMER_ICON] = 0;
@@ -569,3 +575,22 @@ void G_SetSpectatorStats (edict_t *ent)
 		cl->ps.stats[STAT_CHASE] = 0;
 }
 
+/*
+===============
+GrappleTimer
+===============
+*/
+void GrappleTimer (edict_t *grapple, edict_t *player, float timer) {
+	char string[1024];
+
+	if (!grapple && !player->client) {
+		gi.dprintf("NULL POINTER AT CLAWMACHINETIMER FUNCTION");
+		return;
+	}
+
+	gi.dprintf("%f\n", timer);
+
+	//G_SetStats(player);
+
+	grapple->timer -= 1;
+}

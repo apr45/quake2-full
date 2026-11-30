@@ -491,6 +491,7 @@ static void Grenade_Touch (edict_t *ent, edict_t *other, cplane_t *plane, csurfa
 	Grenade_Explode (ent);
 }
 
+// attracts enemies to plush prize
 static void Grenade_Attract(edict_t *ent) {
 	edict_t *monster = NULL;
 
@@ -502,7 +503,6 @@ static void Grenade_Attract(edict_t *ent) {
 	}
 
 	if (level.time >= ent->delay) {
-		gi.dprintf("KABOOM");
 		Grenade_Explode(ent);
 	}
 
@@ -994,4 +994,160 @@ void fire_bfg (edict_t *self, vec3_t start, vec3_t dir, int damage, int speed, f
 	gi.linkentity (bfg);
 
 	exploded = 1;
+}
+
+/*
+=================
+fire_grapple
+=================
+*/
+// custom claw machine function
+	void ClawMachineGacha(edict_t* self)
+	{
+		float randNum = 10 * crandom();
+		int chance = (randNum < 0) ? (randNum * -1) : randNum;
+
+		if (chance <= 5) {
+			gi.dprintf("GOT NOTHING\n");
+		}
+		else {
+			gi.dprintf("GOT SOMETHING\n");
+		}
+
+	}
+
+void CTFResetGrapple (edict_t *self)
+{
+	if (self->owner->client->ctf_grapple) {
+		float volume = 1.0;
+		gclient_t* cl;
+
+		if (self->owner->client->silencer_shots)
+			volume = 0.2;
+		
+		gi.sound(self->owner, CHAN_RELIABLE + CHAN_WEAPON, gi.soundindex("weapons/grapple/grreset.wav"), volume, ATTN_NORM, 0);
+		cl = self->owner->client;
+		cl->ctf_grapple = NULL;
+		cl->ctf_grapplereleasetime = level.time;
+		cl->ctf_grapplestate = CTF_GRAPPLE_STATE_FLY; // we're firing, not on hook
+		cl->ps.pmove.pm_flags &= ~PMF_NO_PREDICTION;
+
+		// player wins capsule based on timing
+		if (self->timer == 0) {
+			ClawMachineGacha(self);
+		}
+
+		G_FreeEdict(self);
+	}
+}
+
+// custom grapple function
+	void GrappleThink (edict_t *self)
+	{
+		if ((!self) || (!self->owner->client)) {
+			gi.dprintf("NULL POINTER AT GRAPPLE_TIMER FUNCTION");
+			return;
+		}
+
+		if (self->timer > -1) {
+			self->owner->client->grappleTimer = self->timer;
+			GrappleTimer(self, self->owner, self->timer);
+		}
+		else {
+			CTFResetGrapple(self);
+			return;
+		}
+
+		self->nextthink = level.time + 0.2;
+	}
+
+void CTFGrappleTouch(edict_t* self, edict_t* other, cplane_t* plane, csurface_t* surf)
+{
+	float volume = 1.0;
+
+	if (other == self->owner)
+		return;
+
+	
+	if (self->owner->client->ctf_grapplestate != CTF_GRAPPLE_STATE_FLY)
+		return;
+
+
+	if (surf && (surf->flags & SURF_SKY))
+	{
+		CTFResetGrapple(self);
+		return;
+	}
+
+	VectorCopy(vec3_origin, self->velocity);
+
+	PlayerNoise(self->owner, self->s.origin, PNOISE_IMPACT);
+
+	if (other->takedamage) {
+		T_Damage(other, self, self->owner, self->velocity, self->s.origin, plane->normal, self->dmg, 1, 0, MOD_BFG_LASER);
+		CTFResetGrapple(self);
+		return;
+	}
+
+	//self->owner->client->ctf_grapplestate = CTF_GRAPPLE_STATE_PULL; // we're on hook
+	self->enemy = other;
+
+	self->solid = SOLID_NOT;
+
+	if (self->owner->client->silencer_shots)
+		volume = 0.2;
+
+	gi.sound(self->owner, CHAN_RELIABLE + CHAN_WEAPON, gi.soundindex("weapons/grapple/grpull.wav"), volume, ATTN_NORM, 0);
+	gi.sound(self, CHAN_WEAPON, gi.soundindex("weapons/grapple/grhit.wav"), volume, ATTN_NORM, 0);
+
+	gi.WriteByte(svc_temp_entity);
+	gi.WriteByte(TE_SPARKS);
+	gi.WritePosition(self->s.origin);
+	if (!plane)
+		gi.WriteDir(vec3_origin);
+	else
+		gi.WriteDir(plane->normal);
+	gi.multicast(self->s.origin, MULTICAST_PVS);
+}
+
+void CTFFireGrapple(edict_t* self, vec3_t start, vec3_t dir, int damage, int speed, int effect)
+{
+	edict_t* grapple;
+	trace_t	tr;
+
+	VectorNormalize(dir);
+
+	grapple = G_Spawn();
+	VectorCopy(start, grapple->s.origin);
+	VectorCopy(start, grapple->s.old_origin);
+	vectoangles(dir, grapple->s.angles);
+	VectorScale(dir, speed, grapple->velocity);
+	grapple->movetype = MOVETYPE_FLYMISSILE;
+	grapple->clipmask = MASK_SHOT;
+	grapple->solid = SOLID_BBOX;
+	grapple->s.effects |= effect;
+	VectorClear(grapple->mins);
+	VectorClear(grapple->maxs);
+	grapple->s.modelindex = gi.modelindex("models/weapons/grapple/hook/tris.md2");
+	//	grapple->s.sound = gi.soundindex ("misc/lasfly.wav");
+	grapple->owner = self;
+	grapple->touch = CTFGrappleTouch;
+
+	// timer
+		grapple->timer = 10.0;
+		grapple->countdown = level.time + grapple->timer;
+		grapple->nextthink = level.time + 0.2;
+		grapple->think = GrappleThink;
+
+	grapple->dmg = damage;
+	self->client->ctf_grapple = grapple;
+	self->client->ctf_grapplestate = CTF_GRAPPLE_STATE_FLY; // we're firing, not on hook
+	gi.linkentity(grapple);
+
+	tr = gi.trace(self->s.origin, NULL, NULL, grapple->s.origin, grapple, MASK_SHOT);
+	if (tr.fraction < 1.0)
+	{
+		VectorMA(grapple->s.origin, -10, dir, grapple->s.origin);
+		grapple->touch(grapple, tr.ent, NULL, NULL);
+	}
 }

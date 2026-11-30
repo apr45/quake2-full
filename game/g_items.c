@@ -35,8 +35,8 @@ void Weapon_Grenade (edict_t *ent);
 void Weapon_GrenadeLauncher (edict_t *ent);
 void Weapon_Railgun (edict_t *ent);
 void Weapon_BFG (edict_t *ent);
-// custom weapon think functions
-void Weapon_CandyApple (edict_t *ent);
+// custom weapons
+	void CTFWeapon_Grapple (edict_t* ent);
 
 gitem_armor_t jacketarmor_info	= { 25,  50, .30, .00, ARMOR_JACKET};
 gitem_armor_t combatarmor_info	= { 50, 100, .60, .30, ARMOR_COMBAT};
@@ -2158,6 +2158,28 @@ tank commander's head
 		NULL,
 		AMMO_PLUSHPRIZE,
 		/* precache */ "weapons/hgrent1a.wav weapons/hgrena1b.wav weapons/hgrenc1b.wav weapons/hgrenb1a.wav weapons/hgrenb2a.wav "
+	},
+
+	// claw machine
+	{
+		"weapon_shotgun",
+		Pickup_Weapon,
+		Use_Weapon,
+		NULL,
+		CTFWeapon_Grapple,
+		"misc/w_pkup.wav",
+		NULL, 0,
+		"models/weapons/grapple/tris.md2",
+		/* icon */		"w_shotgun",
+		/* pickup */	"Grapple",
+		0,
+		0,
+		"grapple",
+		IT_WEAPON|IT_STAY_COOP,
+		WEAP_GRAPPLE,
+		NULL,
+		0,
+		/* precache */ "weapons/shotgf1b.wav weapons/shotgr1b.wav"
 	},
 
 	// end of list marker
