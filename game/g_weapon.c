@@ -598,6 +598,35 @@ void fire_grenade2 (edict_t *self, vec3_t start, vec3_t aimdir, int damage, int 
 fire_rocket
 =================
 */
+void RocketThink(edict_t *self) {
+	edict_t *monster = NULL; 
+
+	if (!self) {
+		gi.dprintf("NULL POINTER AT ROCKETTHINK FUNCTION");
+		return;
+	}
+
+	while (((monster = findradius(monster, self->s.origin, 500)) != NULL) && (!self->targetFound)) {
+		if ((monster->svflags & SVF_MONSTER) && monster->health > 0) {
+			self->enemy = monster;
+			self->targetFound = true;
+			break;
+		}
+	}
+
+	if (self->enemy != NULL) {
+		vec3_t distanceToEnemy;
+		VectorSubtract(self->enemy->s.origin, self->s.origin, distanceToEnemy);
+		float speed = VectorLength(self->velocity) * 0.01;
+		VectorScale(distanceToEnemy, speed, distanceToEnemy);
+		vectoangles(distanceToEnemy, self->s.angles);
+		VectorAdd(self->velocity, distanceToEnemy, self->velocity);
+		
+	}
+
+	self->nextthink = level.time + 1;
+}
+
 void rocket_touch (edict_t *ent, edict_t *other, cplane_t *plane, csurface_t *surf)
 {
 	vec3_t		origin;
@@ -684,8 +713,9 @@ void fire_rocket (edict_t *self, vec3_t start, vec3_t dir, int damage, int speed
 	rocket->s.modelindex = gi.modelindex ("models/objects/rocket/tris.md2");
 	rocket->owner = self;
 	rocket->touch = rocket_touch;
-	rocket->nextthink = level.time + 8000/speed;
-	rocket->think = G_FreeEdict;
+	rocket->targetFound = false;
+	rocket->nextthink = level.time + FRAMETIME; //8000/speed;
+	rocket->think = RocketThink;
 	rocket->dmg = damage;
 	rocket->radius_dmg = radius_damage;
 	rocket->dmg_radius = damage_radius;
@@ -872,7 +902,6 @@ void bfg_touch (edict_t *self, edict_t *other, cplane_t *plane, csurface_t *surf
 	gi.multicast (self->s.origin, MULTICAST_PVS);
 }
 
-
 void bfg_think (edict_t *self)
 {
 	edict_t	*ent;
@@ -1033,7 +1062,7 @@ void CTFResetGrapple (edict_t *self)
 		cl->ps.pmove.pm_flags &= ~PMF_NO_PREDICTION;
 
 		// player wins capsule based on timing
-		if (self->timer == 0) {
+		if (cl->seconds == 1) {
 			ClawMachineGacha(self);
 		}
 
@@ -1049,9 +1078,8 @@ void CTFResetGrapple (edict_t *self)
 			return;
 		}
 
-		if (self->timer > -1) {
-			self->owner->client->grappleTimer = self->timer;
-			GrappleTimer(self, self->owner, self->timer);
+		if (self->owner->client->seconds > 0) {
+			self->owner->client->seconds -= 1;
 		}
 		else {
 			CTFResetGrapple(self);
@@ -1134,8 +1162,7 @@ void CTFFireGrapple(edict_t* self, vec3_t start, vec3_t dir, int damage, int spe
 	grapple->touch = CTFGrappleTouch;
 
 	// timer
-		grapple->timer = 10.0;
-		grapple->countdown = level.time + grapple->timer;
+		self->client->seconds = 10.0;
 		grapple->nextthink = level.time + 0.2;
 		grapple->think = GrappleThink;
 

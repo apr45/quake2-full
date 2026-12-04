@@ -1648,9 +1648,24 @@ void ClientThink (edict_t *ent, usercmd_t *ucmd)
 		client->resp.cmd_angles[0] = SHORT2ANGLE(ucmd->angles[0]);
 		client->resp.cmd_angles[1] = SHORT2ANGLE(ucmd->angles[1]);
 		client->resp.cmd_angles[2] = SHORT2ANGLE(ucmd->angles[2]);
-
+		
 		if (ent->groundentity && !pm.groundentity && (pm.cmd.upmove >= 10) && (pm.waterlevel == 0))
 		{
+			if (client->itemName != NULL && Q_stricmp(client->itemName, "item_balloon") == 0) {
+				if (client->totalItems == 3) {
+					gi.AddCommandString("sv_gravity 0\n");
+				}
+				else if (client->totalItems == 2) {
+					gi.AddCommandString("sv_gravity 200\n");
+				}
+				else {
+					gi.AddCommandString("sv_gravity 400\n");
+				}
+			}
+			else {
+				gi.AddCommandString("sv_gravity 800\n");
+			}
+
 			gi.sound(ent, CHAN_VOICE, gi.soundindex("*jump1.wav"), 1, ATTN_NORM, 0);
 			PlayerNoise(ent, ent->s.origin, PNOISE_SELF);
 		}

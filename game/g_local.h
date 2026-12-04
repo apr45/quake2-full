@@ -746,7 +746,8 @@ void fire_rocket (edict_t *self, vec3_t start, vec3_t dir, int damage, int speed
 void fire_rail (edict_t *self, vec3_t start, vec3_t aimdir, int damage, int kick);
 void fire_bfg (edict_t *self, vec3_t start, vec3_t dir, int damage, int speed, float damage_radius);
 // custom weapons
-	void CTFFireGrapple(edict_t* self, vec3_t start, vec3_t dir, int damage, int speed, int effect);
+	void CTFFireGrapple (edict_t* self, vec3_t start, vec3_t dir, int damage, int speed, int effect);
+	void BalloonTimer (edict_t* ent);
 
 //
 // g_ptrail.c
@@ -796,7 +797,7 @@ void G_CheckChaseStats (edict_t *ent);
 void ValidateSelectedItem (edict_t *ent);
 void DeathmatchScoreboardMessage (edict_t *client, edict_t *killer);
 // custom hud
-	void GrappleTimer(edict_t *grapple, edict_t *player, float timer);
+void Timer (edict_t* player, float timer);
 
 //
 // g_pweapon.c
@@ -960,6 +961,8 @@ struct gclient_s
 	float		invincible_framenum;
 	float		breather_framenum;
 	float		enviro_framenum;
+		// item/abilites timers
+		float	balloon_framnum;
 
 	qboolean	grenade_blew_up;
 	float		grenade_time;
@@ -982,7 +985,12 @@ struct gclient_s
 		int			ctf_grapplestate;		// true if pulling
 		float		ctf_grapplereleasetime;	// time of grapple release
 		float		ctf_regentime;		// regen tech
-		float		grappleTimer;
+	// timer
+		float		seconds;
+
+	// items/abilities
+		char		*itemName;
+		int			totalItems;
 };
 
 
@@ -1138,7 +1146,6 @@ struct edict_s
 		// candy apple
 		int			slowDown;
 
-		// claw machine
-		float		countdown;
-		float		timer;
+		// popcorn 
+		qboolean targetFound;
 };

@@ -421,6 +421,29 @@ void	Use_Silencer (edict_t *ent, gitem_t *item)
 
 //======================================================================
 
+void	Use_Balloon (edict_t *ent, gitem_t *item)
+{
+	if (!ent || !ent->client || !item) {
+		gi.dprintf("NULL POINTER AT BALLOONTIMER FUNCTION");
+		return;
+	}
+
+	// number of balloon items being used
+	ent->client->totalItems = ent->client->pers.inventory[ITEM_INDEX(item)] - 1;
+
+	// subtract number of balloon items from list
+	ent->client->pers.inventory[ITEM_INDEX(item)] -= ent->client->pers.inventory[ITEM_INDEX(item)];
+	ValidateSelectedItem(ent);
+
+	// enables gravity
+	ent->client->itemName = item->classname;
+
+	// sets balloon timer
+	ent->client->balloon_framnum = level.framenum + 100;
+}
+
+//======================================================================
+
 qboolean Pickup_Key (edict_t *ent, edict_t *other)
 {
 	if (coop->value)
@@ -2180,6 +2203,28 @@ tank commander's head
 		NULL,
 		0,
 		/* precache */ "weapons/shotgf1b.wav weapons/shotgr1b.wav"
+	},
+
+	// balloon
+	{
+		"item_balloon",
+		Pickup_Powerup,
+		Use_Balloon,
+		NULL,
+		NULL,
+		"misc/w_pkup.wav",
+		NULL, 0,
+		"models/weapons/v_shotg2/tris.md2",
+		/* icon */		"p_quad",
+		/* pickup */	"Balloon",
+		0,
+		0,
+		"balloon",
+		IT_STAY_COOP | IT_POWERUP,
+		0,
+		NULL,
+		0,
+		/* precache */ ""
 	},
 
 	// end of list marker
