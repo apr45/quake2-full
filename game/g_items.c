@@ -336,6 +336,84 @@ qboolean Pickup_Pack (edict_t *ent, edict_t *other)
 	return true;
 }
 
+//-------------------------------------------------------- custom abilites --------------------------------------------------------
+
+qboolean Pickup_Spin (edict_t *ent, edict_t *player)
+{
+	if (!ent || !player || !player->client) {
+		gi.dprintf("NULL POINTER AT PICKUP_SPIN FUNCTION");
+		return;
+	}
+
+	// enables spin effect
+	player->client->abilityName = ent->classname;
+
+	// sets spin effect timer
+	player->client->spin_framnum = level.framenum + 50;
+
+	return true;
+}
+
+qboolean Pickup_Screen (edict_t *ent, edict_t *player)
+{
+	if (!ent || !player || !player->client) {
+		gi.dprintf("NULL POINTER AT PICKUP_SCREEN FUNCTION");
+		return;
+	}
+
+	// enables screen effect
+	player->client->abilityName = ent->classname;
+
+	// sets screen effect timer
+	player->client->screen_framenum = level.framenum + 50;
+
+	return true;
+}
+
+qboolean Pickup_Confetti(edict_t* ent, edict_t* player)
+{
+	gitem_t* item = FindItemByClassname("ability_confetti");
+
+	if (!ent || !player || !player->client) {
+		gi.dprintf("NULL POINTER AT PICKUP_CONFETTI FUNCTION\n");
+		return;
+	}
+
+	// enables or diables confetti effect
+	if (!item->tag) {
+		gi.dprintf("CONFETTI POPPER ENABLED\n");
+		item->tag = CONFETTI_ENABLE;
+	}
+	else {
+		gi.dprintf("CONFETTI POPPER DISABLED\n");
+		item->tag = NULL;
+	}
+
+	return true;
+}
+
+qboolean Pickup_Chatty(edict_t* ent, edict_t* player)
+{
+	gitem_t* item = FindItemByClassname("ability_chatty");
+
+	if (!ent || !player || !player->client) {
+		gi.dprintf("NULL POINTER AT PICKUP_CHATTY FUNCTION\n");
+		return;
+	}
+
+	// enables or diables chatty ability
+	if (!item->tag) {
+		gi.dprintf("CHATTY WEAPON ENABLED\n");
+		item->tag = CHATTY_ENABLE;
+	}
+	else {
+		gi.dprintf("CHATTY WEAPON DISABLED\n");
+		player->client->showhelp = false;
+		item->tag = NULL;
+	}
+
+	return true;
+}
 //======================================================================
 
 void Use_Quad (edict_t *ent, gitem_t *item)
@@ -421,7 +499,7 @@ void	Use_Silencer (edict_t *ent, gitem_t *item)
 
 //======================================================================
 
-void	Use_Balloon (edict_t *ent, gitem_t *item)
+void Use_Balloon (edict_t *ent, gitem_t *item)
 {
 	if (!ent || !ent->client || !item) {
 		gi.dprintf("NULL POINTER AT BALLOONTIMER FUNCTION");
@@ -441,7 +519,6 @@ void	Use_Balloon (edict_t *ent, gitem_t *item)
 	// sets balloon timer
 	ent->client->balloon_framnum = level.framenum + 100;
 }
-
 //======================================================================
 
 qboolean Pickup_Key (edict_t *ent, edict_t *other)
@@ -2221,6 +2298,118 @@ tank commander's head
 		0,
 		"balloon",
 		IT_STAY_COOP | IT_POWERUP,
+		0,
+		NULL,
+		0,
+		/* precache */ ""
+	},
+
+	//-------------------------------------------------------- custom abilites --------------------------------------------------------
+	
+	// spin effect
+	{
+		"ability_spin",
+		Pickup_Spin,
+		NULL,
+		NULL,
+		NULL,
+		"items/pkup.wav",
+		NULL, 0,
+		NULL,
+		/* icon */		"p_quad",
+		/* pickup */	"Spin",
+		2,
+		0,
+		NULL,
+		0,
+		0,
+		NULL,
+		0,
+		/* precache */ ""
+	},
+
+	// screen effect
+	{
+		"ability_screen",
+		Pickup_Screen,
+		NULL,
+		NULL,
+		NULL,
+		"items/pkup.wav",
+		NULL, 0,
+		NULL,
+		/* icon */		"p_quad",
+		/* pickup */	"Screen",
+		2,
+		0,
+		NULL,
+		0,
+		0,
+		NULL,
+		0,
+		/* precache */ ""
+	},
+
+	// egg effect
+	{
+		"ability_egg",
+		Pickup_Ammo,
+		Use_Weapon,
+		Drop_Ammo,
+		Weapon_Grenade,
+		"items/pkup.wav",
+		"models/items/ammo/grenades/medium/tris.md2", 0,
+		"models/weapons/v_handgr/tris.md2",
+		/* icon */		"p_quad",
+		/* pickup */	"Egg",
+		3,
+		1,
+		"egg",
+		IT_AMMO | IT_WEAPON,
+		WEAP_GRENADES,
+		NULL,
+		AMMO_EGG,
+		/* precache */ "weapons/hgrent1a.wav weapons/hgrena1b.wav weapons/hgrenc1b.wav weapons/hgrenb1a.wav weapons/hgrenb2a.wav"
+	},
+
+	// confetti popper
+	{
+		"ability_confetti",
+		Pickup_Confetti,
+		NULL,
+		NULL,
+		NULL,
+		"items/pkup.wav",
+		NULL, 0,
+		NULL,
+		/* icon */		"p_quad",
+		/* pickup */	"Confetti_Popper",
+		2,
+		0,
+		NULL,
+		0,
+		0,
+		NULL,
+		0,
+		/* precache */ ""
+	},
+
+	// chatty weapon
+	{
+		"ability_chatty",
+		Pickup_Chatty,
+		NULL,
+		NULL,
+		NULL,
+		"items/pkup.wav",
+		NULL, 0,
+		NULL,
+		/* icon */		"p_quad",
+		/* pickup */	"Chatty_Weapon",
+		2,
+		0,
+		NULL,
+		0,
 		0,
 		NULL,
 		0,

@@ -19,8 +19,6 @@ Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA  02111-1307, USA.
 */
 #include "g_local.h"
 
-
-
 /*
 ======================================================================
 
@@ -304,6 +302,7 @@ void HelpComputer (edict_t *ent)
 	char	string[1024];
 	char	*sk;
 
+	/*
 	if (skill->value == 0)
 		sk = "easy";
 	else if (skill->value == 1)
@@ -329,6 +328,23 @@ void HelpComputer (edict_t *ent)
 		level.killed_monsters, level.total_monsters, 
 		level.found_goals, level.total_goals,
 		level.found_secrets, level.total_secrets);
+	*/
+
+	Com_sprintf(string, sizeof(string),
+		"xv -250 yv -100 string2 \"Claw Machine System\" "
+		"xv -240 yv -85 string2 \"- Access claw machine by entering 'give claw_machine' on console\" "
+		"xv -240 yv -70 string2 \"- Once you shoot the claw hand, hold down to start a timer\" "
+		"xv -240 yv -55 string2 \"- Release a second before 0 to win a capsule prize\" "
+		"xv -250 yv -40 string2 \" \" "
+		"xv -250 yv -25 string2 \"Special Items\" "
+		"xv -240 yv -10 string2 \"- Earn from the claw machine to assist your gameplay\" "
+		"xv -240 yv 5 string2 \"- All items won go into your innventory\" "
+		"xv -240 yv 20 string2 \"- Utilize the 'use' console command to use an item\" "
+		"xv -250 yv 35 string2 \" \" "
+		"xv -250 yv 50 string2 \"Silly Props\" "
+		"xv -240 yv 65 string2 \"- Receive from the claw machine for comedic effect\" "
+		"xv -240 yv 80 string2 \"- Automatically applied after winning\" "
+	);
 
 	gi.WriteByte (svc_layout);
 	gi.WriteString (string);
@@ -359,6 +375,9 @@ void Cmd_Help_f (edict_t *ent)
 	{
 		ent->client->showhelp = false;
 		return;
+	}
+	else if (ent->client->showhelp) {
+		ent->client->showhelp = false;
 	}
 
 	ent->client->showhelp = true;
@@ -477,6 +496,14 @@ void G_SetStats (edict_t *ent)
 			ent->client->ps.stats[STAT_TIMER_ICON] = gi.imageindex("p_rebreather");
 			ent->client->ps.stats[STAT_TIMER] = (ent->client->balloon_framnum - level.framenum) / 10;
 		}
+		else if (ent->client->spin_framnum > level.framenum) {
+			ent->client->ps.stats[STAT_TIMER_ICON] = gi.imageindex("p_rebreather");
+			ent->client->ps.stats[STAT_TIMER] = (ent->client->spin_framnum - level.framenum) / 10;
+		}
+		else if (ent->client->screen_framenum > level.framenum) {
+			ent->client->ps.stats[STAT_TIMER_ICON] = gi.imageindex("p_rebreather");
+			ent->client->ps.stats[STAT_TIMER] = (ent->client->screen_framenum - level.framenum) / 10;
+		}
 	else
 	{
 		ent->client->ps.stats[STAT_TIMER_ICON] = 0;
@@ -484,6 +511,15 @@ void G_SetStats (edict_t *ent)
 
 		if (ent->client->balloon_framnum < level.framenum) {
 			ent->client->itemName = NULL;
+		}
+		if (ent->client->spin_framnum < level.framenum) {
+			ent->client->abilityName = NULL;
+		}
+
+		gitem_t* item = FindItemByClassname("ability_chatty");
+		if (ent->client->dialogue_framenum < level.framenum && (item->tag != NULL && item->tag == CHATTY_ENABLE)) {
+			ent->client->showhelp = false;
+			item->tag == NULL;
 		}
 	}
 
@@ -598,4 +634,112 @@ void Timer (edict_t *player, float timer) {
 	//G_SetStats(player);
 
 	player->client->seconds -= 1;
+}
+
+/*
+===============
+ChattyWeapon
+===============
+*/
+void Chatty_Weapon (edict_t* ent, edict_t* other, edict_t *player, qboolean miss) {
+	char string[1024];
+	char *phase;
+	float randNum = random();
+
+	if (!player || !player->client) {
+		gi.dprintf("NULL POINTER AT CHATTY_WEAPON FUNCTION\n");
+		return;
+	}
+
+	if (!player->client->missCount) {
+		player->client->missCount = 0;
+	}
+
+	player->client->showinventory = false;
+	player->client->showscores = false;
+	player->client->showhelp = true;
+
+	if (miss) {
+		if (player->client->missCount < 2) {
+			if (randNum >= 0.67)
+				phase = "You really need to work on your aim...";
+			else if (0.67 > randNum >= 0.5)
+				phase = "SKILL ISSUE!!!";
+			else
+				phase = "How did you miss?!?!";
+
+			player->client->missCount++;
+		}
+		else if (player->client->missCount < 3) {
+			if (randNum >= 0.67)
+				phase = "You're making me mad >:C";
+			else if (0.67 > randNum >= 0.5)
+				phase = "JUST HIT THEM ALREADY!";
+			else
+				phase = "My patience is running low...";
+
+			player->client->missCount++;
+		}
+		else if (player->client->missCount == 3) {
+			phase = "Last warning.";
+
+			player->client->missCount++;
+		}
+		else {
+			Knockback(other, ent->velocity, 100);
+		}
+	}
+	else {
+		if (randNum >= 0.67)
+			phase = "You didn't miss. Hooray!";
+		else if (0.67 > randNum >= 0.5)
+			phase = "Better...I guess";
+		else
+			phase = "Woah, you actually hit them.";
+
+		player->client->missCount = 0;
+	}
+
+	Com_sprintf(string, sizeof(string),
+		"xv 202 yv 12 string2 \"%s\" ",
+		phase
+	);
+
+	gi.WriteByte(svc_layout);
+	gi.WriteString(string);
+	gi.unicast(player->client, true);
+
+	player->client->dialogue_framenum = level.framenum + 30;
+}
+
+/*
+===============
+WelcomeText
+===============
+*/
+void Welcome_Screen (edict_t *player) {
+	char string[1024];
+	
+	if (!player || !player->client) {
+		gi.dprintf("NULL POINTER AT WELCOME_SCREEN FUNCTION\n");
+		return;
+	}
+
+	player->client->showinventory = false;
+	player->client->showscores = false;
+	player->client->showhelp = true;
+
+	Com_sprintf(string, sizeof(string),
+		//"xv 0 yv 0 picn conback "
+		"xv -250 yv -100 string2 \"Welcome to Carnival Shooter!\" "
+		"xv -250 yv -85 string2 \"Take down evil clowns taking over the carnival.\" "
+		"xv -250 yv -70 string2 \"Use weapons redesigned to fit the circus theme to attack clowns.\" "
+		"xv -250 yv -55 string2 \"Test your luck on the claw machine to gain special items or silly props.\" "
+		"xv -250 yv -40 string2 \"For more information on playing the game, type 'help' on the console\" "
+		"xv -250 yv -25 string2 \"Press 'esc' to exit screen\" "
+	);
+
+	gi.WriteByte(svc_layout);
+	gi.WriteString(string);
+	gi.unicast(player->client, true);
 }

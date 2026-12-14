@@ -820,7 +820,7 @@ void Blaster_Fire(edict_t* ent, vec3_t g_offset, int damage, qboolean hyper, int
 	vec3_t	offset;
 
 	if ((!ent) || (!ent->client)) {
-		gi.dprintf("Pointer null on Blaster_Fire() function\n");
+		gi.dprintf("NULL POINTER AT BLASTER_FIRE FUNCTION\n");
 		return;
 	}
 
@@ -835,14 +835,25 @@ void Blaster_Fire(edict_t* ent, vec3_t g_offset, int damage, qboolean hyper, int
 	ent->client->kick_angles[0] = -1;
 
 	// projectile shoots at a random direction
+		/*
 		for (int i = 0; i < 3; i++) {
 			float randNum = 10 * crandom();
 			forward[i] = (randNum < 0) ? (randNum * -1) : randNum;
 		}
+		*/
 
-	// change projectile from blast to grenade
-		//fire_blaster (ent, start, forward, damage, 1000, effect, hyper);
-		fire_grenade(ent, start, forward, damage, 200, 1, 850);
+	// add confetti effect based on conditions
+	gitem_t* item = FindItemByClassname("ability_confetti");
+
+	if (item->tag == CONFETTI_ENABLE) {
+		ent->confettiColor = 1;
+		fire_blaster(ent, start, forward, 0, 250, EF_FLAG1, hyper);
+		fire_blaster(ent, start, forward, 0, 250, EF_FLAG2, hyper);
+		fire_blaster(ent, start, forward, 0, 250, EF_TELEPORTER, hyper);
+	}
+	else {
+		fire_blaster(ent, start, forward, damage, 500, effect, hyper);
+	}
 
 	// send muzzle flash
 	gi.WriteByte (svc_muzzleflash);
@@ -873,7 +884,7 @@ void Weapon_Blaster_Fire (edict_t *ent)
 void Weapon_Blaster (edict_t *ent)
 {
 	static int	pause_frames[]	= {19, 32, 0};
-	static int	fire_frames[]	= {5,6,0};
+	static int	fire_frames[]	= {5,0};
 
 	/*
 	animations

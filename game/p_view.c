@@ -472,6 +472,12 @@ void SV_CalcBlend (edict_t *ent)
 		if (remaining > 30 || (remaining & 4) )
 			SV_AddBlend (0.4, 1, 0.4, 0.04, ent->client->ps.blend);
 	}
+	else if (ent->client->screen_framenum > level.framenum)
+	{
+		float randAlpha = random();
+		randAlpha = (randAlpha == 0.0f) ? (randAlpha + 0.1f) : (randAlpha);
+		SV_AddBlend(random(), random(), random(), randAlpha, ent->client->ps.blend);
+	}
 
 	// add for damage
 	if (ent->client->damage_alpha > 0)

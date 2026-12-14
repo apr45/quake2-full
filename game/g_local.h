@@ -96,13 +96,6 @@ typedef enum
 	WEAPON_FIRING
 } weaponstate_t;
 
-// modified grapple states
-	typedef enum {
-		CTF_GRAPPLE_STATE_FLY,
-		CTF_GRAPPLE_STATE_PULL,
-		CTF_GRAPPLE_STATE_HANG
-	} ctfgrapplestate_t;
-
 typedef enum
 {
 	AMMO_BULLETS,
@@ -114,8 +107,21 @@ typedef enum
 	// custom ammo
 		AMMO_CANDYAPPLE,
 		AMMO_PLUSHPRIZE,
+		AMMO_EGG,
 } ammo_t;
 
+// custom enum
+	// modified grapple states
+	typedef enum {
+		CTF_GRAPPLE_STATE_FLY,
+		CTF_GRAPPLE_STATE_PULL,
+		CTF_GRAPPLE_STATE_HANG
+	} ctfgrapplestate_t;
+
+	typedef enum {
+		CONFETTI_ENABLE,
+		CHATTY_ENABLE
+	} abilities_state;
 
 //deadflag
 #define DEAD_NO					0
@@ -667,6 +673,7 @@ qboolean OnSameTeam (edict_t *ent1, edict_t *ent2);
 qboolean CanDamage (edict_t *targ, edict_t *inflictor);
 void T_Damage (edict_t *targ, edict_t *inflictor, edict_t *attacker, vec3_t dir, vec3_t point, vec3_t normal, int damage, int knockback, int dflags, int mod);
 void T_RadiusDamage (edict_t *inflictor, edict_t *attacker, float damage, edict_t *ignore, float radius, int mod);
+void Knockback(edict_t* ent, vec3_t dir, float knockback);
 
 // damage flags
 #define DAMAGE_RADIUS			0x00000001	// damage was indirect
@@ -797,7 +804,9 @@ void G_CheckChaseStats (edict_t *ent);
 void ValidateSelectedItem (edict_t *ent);
 void DeathmatchScoreboardMessage (edict_t *client, edict_t *killer);
 // custom hud
-void Timer (edict_t* player, float timer);
+	void Timer (edict_t* player, float timer);
+	void Chatty_Weapon(edict_t* ent, edict_t* other, edict_t* player, qboolean miss);
+	void Welcome_Screen(edict_t* player);
 
 //
 // g_pweapon.c
@@ -961,8 +970,11 @@ struct gclient_s
 	float		invincible_framenum;
 	float		breather_framenum;
 	float		enviro_framenum;
-		// item/abilites timers
+		// items & abilites timers
 		float	balloon_framnum;
+		float	spin_framnum;
+		float	screen_framenum;
+		float	dialogue_framenum;
 
 	qboolean	grenade_blew_up;
 	float		grenade_time;
@@ -988,9 +1000,15 @@ struct gclient_s
 	// timer
 		float		seconds;
 
-	// items/abilities
+	// items
 		char		*itemName;
 		int			totalItems;
+
+	// abilites
+		char		*abilityName;
+
+	// miss
+		int			missCount;
 };
 
 
@@ -1148,4 +1166,7 @@ struct edict_s
 
 		// popcorn 
 		qboolean targetFound;
+
+		// confetti
+		int confettiColor;
 };

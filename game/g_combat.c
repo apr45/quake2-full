@@ -574,3 +574,16 @@ void T_RadiusDamage (edict_t *inflictor, edict_t *attacker, float damage, edict_
 		}
 	}
 }
+
+/*
+============
+Knockback
+============
+*/
+void Knockback(edict_t* ent, vec3_t dir, float knockback) {
+	vec3_t	kvel;
+
+	VectorNormalize(dir);
+	VectorScale(dir, 160.0f * knockback / 50, kvel);
+	VectorAdd(ent->velocity, kvel, ent->velocity);
+}

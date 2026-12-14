@@ -1345,6 +1345,8 @@ void ClientBegin (edict_t *ent)
 		}
 	}
 
+	Welcome_Screen(ent);
+
 	// make sure all view stuff is valid
 	ClientEndServerFrame (ent);
 }
@@ -1755,6 +1757,12 @@ void ClientThink (edict_t *ent, usercmd_t *ucmd)
 		other = g_edicts + i;
 		if (other->inuse && other->client->chase_target == ent)
 			UpdateChaseCam(other);
+	}
+
+	if (client->abilityName != NULL && Q_stricmp(client->abilityName, "ability_spin") == 0) {
+		float temp = SHORT2ANGLE(client->ps.pmove.delta_angles[1]);
+		temp += 90.f * FRAMETIME;
+		client->ps.pmove.delta_angles[1] = ANGLE2SHORT(temp);
 	}
 }
 

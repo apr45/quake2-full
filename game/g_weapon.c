@@ -19,7 +19,6 @@ Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA  02111-1307, USA.
 */
 #include "g_local.h"
 
-
 /*
 =================
 check_dodge
@@ -306,6 +305,7 @@ Fires a single blaster bolt.  Used by the blaster and hyper blaster.
 void blaster_touch (edict_t *self, edict_t *other, cplane_t *plane, csurface_t *surf)
 {
 	int		mod;
+	gitem_t *item = FindItemByClassname("ability_confetti");
 
 	if (other == self->owner)
 		return;
@@ -325,18 +325,43 @@ void blaster_touch (edict_t *self, edict_t *other, cplane_t *plane, csurface_t *
 			mod = MOD_HYPERBLASTER;
 		else
 			mod = MOD_BLASTER;
-		T_Damage (other, self, self->owner, self->velocity, self->s.origin, plane->normal, self->dmg, 1, DAMAGE_ENERGY, mod);
+
+		if (item->tag == CONFETTI_ENABLE) {
+			T_Damage(other, self, self->owner, self->velocity, self->s.origin, plane->normal, self->dmg, 100, DAMAGE_ENERGY, mod);
+		}
+		else {
+			T_Damage(other, self, self->owner, self->velocity, self->s.origin, plane->normal, self->dmg, 1, DAMAGE_ENERGY, mod);
+		}
 	}
 	else
 	{
-		gi.WriteByte (svc_temp_entity);
-		gi.WriteByte (TE_BLASTER);
-		gi.WritePosition (self->s.origin);
-		if (!plane)
-			gi.WriteDir (vec3_origin);
-		else
-			gi.WriteDir (plane->normal);
+		gi.WriteByte(svc_temp_entity);
+
+		if (item->tag == CONFETTI_ENABLE) {
+			gi.WriteByte(TE_LASER_SPARKS);
+			gi.WriteByte(50);
+			gi.WritePosition(self->s.origin);
+			gi.WriteDir(plane->normal);
+			gi.WriteByte(self->s.skinnum);
+		}
+		else {
+			gi.WriteByte(TE_BLASTER);
+			gi.WritePosition(self->s.origin);
+			if (!plane)
+				gi.WriteDir (vec3_origin);
+			else
+				gi.WriteDir(plane->normal);
+		}
 		gi.multicast (self->s.origin, MULTICAST_PVS);
+	}
+
+	if (item->tag == CONFETTI_ENABLE) {
+		vec3_t *dir = self->velocity;
+		vec3_t	knockback;
+
+		VectorNormalize(dir);
+		VectorScale(dir, 1600.0 * 10 / 50, knockback);
+		VectorAdd(other->velocity, knockback, other->velocity);
 	}
 
 	G_FreeEdict (self);
@@ -366,7 +391,13 @@ void fire_blaster (edict_t *self, vec3_t start, vec3_t dir, int damage, int spee
 	bolt->s.effects |= effect;
 	VectorClear (bolt->mins);
 	VectorClear (bolt->maxs);
-	bolt->s.modelindex = gi.modelindex ("models/objects/laser/tris.md2");
+
+	gitem_t* item = FindItemByClassname("ability_confetti");
+	if (!item->tag || item->tag != CONFETTI_ENABLE)
+		bolt->s.modelindex = gi.modelindex ("models/objects/laser/tris.md2");
+	else
+		bolt->s.modelindex = gi.modelindex("models/objects/flash/tris.md2");
+
 	bolt->s.sound = gi.soundindex ("misc/lasfly.wav");
 	bolt->owner = self;
 	bolt->touch = blaster_touch;
@@ -374,6 +405,19 @@ void fire_blaster (edict_t *self, vec3_t start, vec3_t dir, int damage, int spee
 	bolt->think = G_FreeEdict;
 	bolt->dmg = damage;
 	bolt->classname = "bolt";
+
+	if (self->confettiColor == 1) {
+		bolt->s.skinnum = 0xf2;
+		self->confettiColor++;
+	}
+	else if (self->confettiColor == 2) {
+		bolt->s.skinnum = 0x72;
+		self->confettiColor++;
+	}
+	else {
+		bolt->s.skinnum = 0xDC;
+	}
+
 	if (hyper)
 		bolt->spawnflags = 1;
 	gi.linkentity (bolt);
@@ -434,11 +478,16 @@ static void Grenade_Explode (edict_t *ent)
 			mod = MOD_HG_SPLASH;
 		else
 			mod = MOD_G_SPLASH;
-		T_RadiusDamage(ent, ent->owner, ent->dmg, ent->enemy, ent->dmg_radius, mod);
+
+		if (Q_stricmp(ent->owner->client->pers.weapon->pickup_name, "egg") == 0) {
+			//T_RadiusDamage(ent, ent->owner, 0, ent->enemy, ent->dmg_radius, mod);
+		}
+		else {
+			T_RadiusDamage(ent, ent->owner, ent->dmg, ent->enemy, ent->dmg_radius, mod);
+		}
 	}
 
-	
-	VectorMA (ent->s.origin, -0.02, ent->velocity, origin);
+	VectorMA(ent->s.origin, -0.02, ent->velocity, origin);
 	gi.WriteByte (svc_temp_entity);
 	if (ent->waterlevel)
 	{
@@ -458,6 +507,22 @@ static void Grenade_Explode (edict_t *ent)
 	gi.multicast (ent->s.origin, MULTICAST_PHS);
 	
 	G_FreeEdict (ent);
+}
+
+static void Egg_Touch (edict_t* ent, edict_t* other, cplane_t* plane, csurface_t* surf) {
+	/*
+	if (!ent || !other->client) {
+		gi.dprintf("NULL POINTER AT EGG_TOUCH FUNCTION\n");
+		return;
+	}
+	*/
+
+	if (other->client) {
+		gi.AddCommandString("give egg\n");
+		gi.AddCommandString("use egg\n");
+
+		G_FreeEdict(ent);
+	}
 }
 
 static void Grenade_Touch (edict_t *ent, edict_t *other, cplane_t *plane, csurface_t *surf)
@@ -484,11 +549,37 @@ static void Grenade_Touch (edict_t *ent, edict_t *other, cplane_t *plane, csurfa
 		{
 			gi.sound (ent, CHAN_VOICE, gi.soundindex ("weapons/grenlb1b.wav"), 1, ATTN_NORM, 0);
 		}
+
+		if (Q_stricmp(ent->owner->client->pers.weapon->pickup_name, "egg") == 0) {
+			float randNum = random();
+			gi.dprintf("%f\n", randNum);
+
+			if (randNum > 0.7) {
+				Grenade_Explode(ent);
+			}
+			else {
+				edict_t* egg;
+				egg = G_Spawn();
+				VectorCopy(ent->s.origin, egg->s.origin);
+				egg->classname = "egg";
+				egg->movetype = MOVETYPE_TOSS;
+				egg->clipmask = MASK_SHOT;
+				egg->solid = SOLID_BBOX;
+				egg->s.modelindex = gi.modelindex("models/objects/grenade/tris.md2");
+				egg->touch = Egg_Touch;
+				gi.linkentity(egg);
+
+				G_FreeEdict(ent);
+
+				return;
+			}
+		}
+	
 		return;
 	}
 
 	ent->enemy = other;
-	Grenade_Explode (ent);
+	Grenade_Explode(ent);
 }
 
 // attracts enemies to plush prize
@@ -557,7 +648,14 @@ void fire_grenade2 (edict_t *self, vec3_t start, vec3_t aimdir, int damage, int 
 	VectorMA (grenade->velocity, 200 + crandom() * 10.0, up, grenade->velocity);
 	VectorMA (grenade->velocity, crandom() * 10.0, right, grenade->velocity);
 	VectorSet (grenade->avelocity, 300, 300, 300);
-	grenade->movetype = MOVETYPE_BOUNCE;
+
+	if (Q_stricmp(self->client->pers.weapon->pickup_name, "egg") == 0) {
+		grenade->movetype = MOVETYPE_TOSS;
+	}
+	else {
+		grenade->movetype = MOVETYPE_BOUNCE;
+	}
+
 	grenade->clipmask = MASK_SHOT;
 	grenade->solid = SOLID_BBOX;
 	grenade->s.effects |= EF_GRENADE;
@@ -629,8 +727,16 @@ void RocketThink(edict_t *self) {
 
 void rocket_touch (edict_t *ent, edict_t *other, cplane_t *plane, csurface_t *surf)
 {
+	gitem_t* item = FindItemByClassname("ability_chatty");
+	qboolean hitMonster = false;
+
 	vec3_t		origin;
 	int			n;
+
+	if (!item) {
+		gi.dprintf("NULL POINTER AT ROCKET_TOUCH FUNCTION\n");
+		return;
+	}
 
 	if (other == ent->owner)
 		return;
@@ -650,6 +756,11 @@ void rocket_touch (edict_t *ent, edict_t *other, cplane_t *plane, csurface_t *su
 	if (other->takedamage)
 	{
 		T_Damage (other, ent, ent->owner, ent->velocity, ent->s.origin, plane->normal, ent->dmg, 0, 0, MOD_ROCKET);
+
+		if (item->tag != NULL && item->tag == CHATTY_ENABLE) {
+			Chatty_Weapon(ent, other, ent->owner, false);
+			hitMonster = true;
+		}
 	}
 	else
 	{
@@ -665,7 +776,11 @@ void rocket_touch (edict_t *ent, edict_t *other, cplane_t *plane, csurface_t *su
 		}
 	}
 
-	T_RadiusDamage(ent, ent->owner, ent->radius_dmg, other, ent->dmg_radius, MOD_R_SPLASH);
+	//T_RadiusDamage(ent, ent->owner, ent->radius_dmg, other, ent->dmg_radius, MOD_R_SPLASH);
+
+	if (hitMonster == false && (item->tag != NULL && item->tag == CHATTY_ENABLE)) {
+		Chatty_Weapon(ent, other, ent->owner, true);
+	}
 
 	gi.WriteByte (svc_temp_entity);
 	if (ent->waterlevel)
