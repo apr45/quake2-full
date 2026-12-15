@@ -427,6 +427,25 @@ void monster_think (edict_t *self)
 	M_CatagorizePosition (self);
 	M_WorldEffects (self);
 	M_SetEffects (self);
+
+	if (self->isMelting != NULL && self->isMelting && self->owner->client->isTimerOn) {
+		self->health -= self->pieDamage;
+
+		gi.WriteByte(svc_temp_entity);
+		gi.WriteByte(TE_BFG_EXPLOSION);
+		gi.WritePosition(self->s.origin);
+		gi.multicast(self->s.origin, MULTICAST_PHS);
+
+		if (self->health <= 0) {
+			self->die(self, self->pie, self->owner, self->pieDamage, self->pie->s.origin);
+			return;
+		}
+	}
+	else if (self->isMelting) {
+		self->isMelting = false;
+		self->pieDamage = 0;
+		gi.dprintf("END DOT\n");
+	}
 }
 
 

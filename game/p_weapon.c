@@ -632,12 +632,19 @@ void Weapon_Grenade (edict_t *ent)
 
 		if ((ent->client->ps.gunframe == 29) || (ent->client->ps.gunframe == 34) || (ent->client->ps.gunframe == 39) || (ent->client->ps.gunframe == 48))
 		{
-			if (rand()&15)
+			if (rand() & 15) {
 				return;
+			}
 		}
 
 		if (++ent->client->ps.gunframe > 48)
 			ent->client->ps.gunframe = 16;
+		
+		gi.WriteByte(svc_temp_entity);
+		gi.WriteByte(TE_BFG_EXPLOSION);
+		gi.WritePosition(ent->s.origin);
+		gi.multicast(ent->s.origin, MULTICAST_PHS);
+		
 		return;
 	}
 

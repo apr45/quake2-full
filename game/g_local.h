@@ -108,6 +108,7 @@ typedef enum
 		AMMO_CANDYAPPLE,
 		AMMO_PLUSHPRIZE,
 		AMMO_EGG,
+		AMMO_PIE
 } ammo_t;
 
 // custom enum
@@ -971,10 +972,12 @@ struct gclient_s
 	float		breather_framenum;
 	float		enviro_framenum;
 		// items & abilites timers
-		float	balloon_framnum;
-		float	spin_framnum;
+		float	balloon_framenum;
+		float	spin_framenum;
 		float	screen_framenum;
 		float	dialogue_framenum;
+		float	pie_framenum;
+		float	lemonade_framenum;
 
 	qboolean	grenade_blew_up;
 	float		grenade_time;
@@ -999,6 +1002,7 @@ struct gclient_s
 		float		ctf_regentime;		// regen tech
 	// timer
 		float		seconds;
+		qboolean	isTimerOn;
 
 	// items
 		char		*itemName;
@@ -1164,9 +1168,14 @@ struct edict_s
 		// candy apple
 		int			slowDown;
 
+		// acid pie
+		edict_t		*pie;
+		qboolean	isMelting;
+		float		pieDamage;
+
 		// popcorn 
-		qboolean targetFound;
+		qboolean	targetFound;
 
 		// confetti
-		int confettiColor;
+		int			confettiColor;
 };

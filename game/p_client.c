@@ -1634,6 +1634,10 @@ void ClientThink (edict_t *ent, usercmd_t *ucmd)
 		// perform a pmove
 		gi.Pmove (&pm);
 
+		if (client->itemName != NULL && Q_stricmp(client->itemName, "item_lemonade") == 0) {
+			ucmd->forwardmove *= 1.5f;
+		}
+
 		// save results of pmove
 		client->ps.pmove = pm.s;
 		client->old_pmove = pm.s;

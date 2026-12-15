@@ -349,7 +349,7 @@ qboolean Pickup_Spin (edict_t *ent, edict_t *player)
 	player->client->abilityName = ent->classname;
 
 	// sets spin effect timer
-	player->client->spin_framnum = level.framenum + 50;
+	player->client->spin_framenum = level.framenum + 50;
 
 	return true;
 }
@@ -502,7 +502,7 @@ void	Use_Silencer (edict_t *ent, gitem_t *item)
 void Use_Balloon (edict_t *ent, gitem_t *item)
 {
 	if (!ent || !ent->client || !item) {
-		gi.dprintf("NULL POINTER AT BALLOONTIMER FUNCTION");
+		gi.dprintf("NULL POINTER AT USE_BALLOON FUNCTION");
 		return;
 	}
 
@@ -517,8 +517,27 @@ void Use_Balloon (edict_t *ent, gitem_t *item)
 	ent->client->itemName = item->classname;
 
 	// sets balloon timer
-	ent->client->balloon_framnum = level.framenum + 100;
+	ent->client->balloon_framenum = level.framenum + 100;
 }
+
+void Use_Lemonade (edict_t *ent, gitem_t *item)
+{
+	if (!ent || !ent->client || !item) {
+		gi.dprintf("NULL POINTER AT USE_LEMONADE FUNCTION");
+		return;
+	}
+
+	// subtract lemonade item from list
+	ent->client->pers.inventory[ITEM_INDEX(item)]--;
+	ValidateSelectedItem(ent);
+
+	// enables sprint
+	ent->client->itemName = item->classname;
+
+	// sets sprint timer
+	ent->client->lemonade_framenum = level.framenum + 100;
+}
+
 //======================================================================
 
 qboolean Pickup_Key (edict_t *ent, edict_t *other)
@@ -2216,7 +2235,7 @@ tank commander's head
 	},
 
 //-------------------------------------------------------- custom items --------------------------------------------------------
-	// candy apple (weapon? item?)
+	// candy apple
 	{
 		"ammo_grenades",
 		Pickup_Ammo,
@@ -2238,7 +2257,7 @@ tank commander's head
 		/* precache */ "weapons/hgrent1a.wav weapons/hgrena1b.wav weapons/hgrenc1b.wav weapons/hgrenb1a.wav weapons/hgrenb2a.wav "
 	},
 
-	// plush prize item
+	// plush prize
 	{
 		"ammo_grenades",
 		Pickup_Ammo,
@@ -2258,28 +2277,6 @@ tank commander's head
 		NULL,
 		AMMO_PLUSHPRIZE,
 		/* precache */ "weapons/hgrent1a.wav weapons/hgrena1b.wav weapons/hgrenc1b.wav weapons/hgrenb1a.wav weapons/hgrenb2a.wav "
-	},
-
-	// claw machine
-	{
-		"weapon_shotgun",
-		Pickup_Weapon,
-		Use_Weapon,
-		NULL,
-		CTFWeapon_Grapple,
-		"misc/w_pkup.wav",
-		NULL, 0,
-		"models/weapons/grapple/tris.md2",
-		/* icon */		"w_shotgun",
-		/* pickup */	"Grapple",
-		0,
-		0,
-		"grapple",
-		IT_WEAPON|IT_STAY_COOP,
-		WEAP_GRAPPLE,
-		NULL,
-		0,
-		/* precache */ "weapons/shotgf1b.wav weapons/shotgr1b.wav"
 	},
 
 	// balloon
@@ -2304,7 +2301,51 @@ tank commander's head
 		/* precache */ ""
 	},
 
-	//-------------------------------------------------------- custom abilites --------------------------------------------------------
+	// acid pie
+	{
+		"item_acidpie",
+		Pickup_Ammo,
+		Use_Weapon,
+		Drop_Ammo,
+		Weapon_Grenade,
+		"misc/am_pkup.wav",
+		"models/items/ammo/grenades/medium/tris.md2", 0,
+		"sprites/s_bfg1.sp2",
+		/* icon */		"a_grenades",
+		/* pickup */	"Pie",
+		/* width */		3,
+		1,
+		"pie",
+		IT_AMMO | IT_WEAPON,
+		WEAP_GRENADES,
+		NULL,
+		AMMO_PIE,
+		/* precache */ "weapons/hgrent1a.wav weapons/hgrena1b.wav weapons/hgrenc1b.wav weapons/hgrenb1a.wav weapons/hgrenb2a.wav "
+	},
+
+	// fresh lemonade
+	{
+		"item_lemonade",
+		Pickup_Powerup,
+		Use_Lemonade,
+		NULL,
+		NULL,
+		"misc/w_pkup.wav",
+		NULL, 0,
+		NULL,
+		/* icon */		"p_quad",
+		/* pickup */	"Lemonade",
+		0,
+		0,
+		"lemonade",
+		IT_STAY_COOP | IT_POWERUP,
+		0,
+		NULL,
+		0,
+		/* precache */ ""
+	},
+
+	//-------------------------------------------------------- custom props --------------------------------------------------------
 	
 	// spin effect
 	{
@@ -2414,6 +2455,29 @@ tank commander's head
 		NULL,
 		0,
 		/* precache */ ""
+	},
+
+	//-------------------------------------------------------- custom weapons --------------------------------------------------------
+	// claw machine
+	{
+		"weapon_shotgun",
+		Pickup_Weapon,
+		Use_Weapon,
+		NULL,
+		CTFWeapon_Grapple,
+		"misc/w_pkup.wav",
+		NULL, 0,
+		"models/weapons/grapple/tris.md2",
+		/* icon */		"w_shotgun",
+		/* pickup */	"Grapple",
+		0,
+		0,
+		"grapple",
+		IT_WEAPON | IT_STAY_COOP,
+		WEAP_GRAPPLE,
+		NULL,
+		0,
+		/* precache */ "weapons/shotgf1b.wav weapons/shotgr1b.wav"
 	},
 
 	// end of list marker

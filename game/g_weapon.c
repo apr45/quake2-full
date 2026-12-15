@@ -453,6 +453,23 @@ static void Grenade_Explode (edict_t *ent)
 		if (Q_stricmp(ent->owner->client->pers.weapon->pickup_name, "candyapple") == 0) {
 			ent->enemy->slowDown = 1;
 		}
+		else if (Q_stricmp(ent->owner->client->pers.weapon->pickup_name, "acid_pie") == 0) {
+			if (!ent->enemy->isMelting) {
+				ent->enemy->pieDamage = 0.1;
+
+				ent->enemy->pie = ent;
+				ent->enemy->owner = ent->owner;
+
+				ent->owner->client->pie_framenum = level.framenum + 50;
+				ent->owner->client->isTimerOn = true;
+
+				ent->enemy->isMelting = true;
+
+				gi.dprintf("START DOT\n");
+			}
+			else
+				ent->enemy->pieDamage += 0.1;
+		}
 		else if (Q_stricmp(ent->owner->client->pers.weapon->pickup_name, "plushprize") != 0) {
 			float	points;
 			vec3_t	v;
@@ -471,7 +488,7 @@ static void Grenade_Explode (edict_t *ent)
 		}
 	}
 
-	if ((Q_stricmp(ent->owner->client->pers.weapon->pickup_name, "candyapple") != 0) && (Q_stricmp(ent->owner->client->pers.weapon->pickup_name, "plushprize") != 0)) {
+	if ((Q_stricmp(ent->owner->client->pers.weapon->pickup_name, "candyapple") != 0) || (Q_stricmp(ent->owner->client->pers.weapon->pickup_name, "plushprize") != 0) || (Q_stricmp(ent->owner->client->pers.weapon->pickup_name, "acid_pie") != 0)) {
 		if (ent->spawnflags & 2)
 			mod = MOD_HELD_GRENADE;
 		else if (ent->spawnflags & 1)
@@ -498,10 +515,16 @@ static void Grenade_Explode (edict_t *ent)
 	}
 	else
 	{
-		if (ent->groundentity)
-			gi.WriteByte (TE_GRENADE_EXPLOSION);
-		else
-			gi.WriteByte (TE_ROCKET_EXPLOSION);
+		if ((Q_stricmp(ent->owner->client->pers.weapon->pickup_name, "acid_pie") == 0)) {
+			//ent->s.modelindex = gi.modelindex("sprites/s_bfg3.sp2");
+			gi.WriteByte(TE_BFG_BIGEXPLOSION);
+		}
+		else {
+			if (ent->groundentity)
+				gi.WriteByte(TE_GRENADE_EXPLOSION);
+			else
+				gi.WriteByte(TE_ROCKET_EXPLOSION);
+		}
 	}
 	gi.WritePosition (origin);
 	gi.multicast (ent->s.origin, MULTICAST_PHS);
@@ -574,8 +597,11 @@ static void Grenade_Touch (edict_t *ent, edict_t *other, cplane_t *plane, csurfa
 				return;
 			}
 		}
-	
-		return;
+		else if (Q_stricmp(ent->owner->client->pers.weapon->pickup_name, "acid_pie") == 0) {
+			G_FreeEdict(ent);
+			return;
+		} else
+			return;
 	}
 
 	ent->enemy = other;
@@ -649,7 +675,7 @@ void fire_grenade2 (edict_t *self, vec3_t start, vec3_t aimdir, int damage, int 
 	VectorMA (grenade->velocity, crandom() * 10.0, right, grenade->velocity);
 	VectorSet (grenade->avelocity, 300, 300, 300);
 
-	if (Q_stricmp(self->client->pers.weapon->pickup_name, "egg") == 0) {
+	if (((Q_stricmp(self->client->pers.weapon->pickup_name, "egg") == 0)) || (Q_stricmp(self->client->pers.weapon->pickup_name, "acid_pie"))) {
 		grenade->movetype = MOVETYPE_TOSS;
 	}
 	else {
@@ -659,9 +685,16 @@ void fire_grenade2 (edict_t *self, vec3_t start, vec3_t aimdir, int damage, int 
 	grenade->clipmask = MASK_SHOT;
 	grenade->solid = SOLID_BBOX;
 	grenade->s.effects |= EF_GRENADE;
-	VectorClear (grenade->mins);
-	VectorClear (grenade->maxs);
-	grenade->s.modelindex = gi.modelindex ("models/objects/grenade2/tris.md2");
+	VectorClear(grenade->mins);
+	VectorClear(grenade->maxs);
+
+	if (Q_stricmp(self->client->pers.weapon->pickup_name, "acid_pie") == 0) {
+		grenade->s.modelindex = gi.modelindex("sprites/s_bfg1.sp2");
+	}
+	else {
+		grenade->s.modelindex = gi.modelindex("models/objects/grenade2/tris.md2");
+	}
+
 	grenade->owner = self;
 	grenade->touch = Grenade_Touch;
 	grenade->nextthink = level.time + timer;

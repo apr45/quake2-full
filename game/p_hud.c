@@ -492,27 +492,35 @@ void G_SetStats (edict_t *ent)
 			//gi.dprintf("%f\n", ent->client->seconds);
 			return;
 		}
-		else if (ent->client->balloon_framnum > level.framenum) {
+		else if (ent->client->balloon_framenum > level.framenum) {
 			ent->client->ps.stats[STAT_TIMER_ICON] = gi.imageindex("p_rebreather");
-			ent->client->ps.stats[STAT_TIMER] = (ent->client->balloon_framnum - level.framenum) / 10;
+			ent->client->ps.stats[STAT_TIMER] = (ent->client->balloon_framenum - level.framenum) / 10;
 		}
-		else if (ent->client->spin_framnum > level.framenum) {
+		else if (ent->client->spin_framenum > level.framenum) {
 			ent->client->ps.stats[STAT_TIMER_ICON] = gi.imageindex("p_rebreather");
-			ent->client->ps.stats[STAT_TIMER] = (ent->client->spin_framnum - level.framenum) / 10;
+			ent->client->ps.stats[STAT_TIMER] = (ent->client->spin_framenum - level.framenum) / 10;
 		}
 		else if (ent->client->screen_framenum > level.framenum) {
 			ent->client->ps.stats[STAT_TIMER_ICON] = gi.imageindex("p_rebreather");
 			ent->client->ps.stats[STAT_TIMER] = (ent->client->screen_framenum - level.framenum) / 10;
+		}
+		else if (ent->client->lemonade_framenum > level.framenum) {
+			ent->client->ps.stats[STAT_TIMER_ICON] = gi.imageindex("p_invulnerability");
+			ent->client->ps.stats[STAT_TIMER] = (ent->client->lemonade_framenum - level.framenum) / 10;
 		}
 	else
 	{
 		ent->client->ps.stats[STAT_TIMER_ICON] = 0;
 		ent->client->ps.stats[STAT_TIMER] = 0;
 
-		if (ent->client->balloon_framnum < level.framenum) {
-			ent->client->itemName = NULL;
+		if (ent->client->itemName != NULL) {
+			if (Q_stricmp(ent->client->itemName, "item_balloon") == 0 && ent->client->balloon_framenum < level.framenum)
+				ent->client->itemName = NULL;
+			else if (Q_stricmp(ent->client->itemName, "item_lemonade") == 0 && ent->client->lemonade_framenum < level.framenum)
+				ent->client->itemName = NULL;
 		}
-		if (ent->client->spin_framnum < level.framenum) {
+
+		if (ent->client->spin_framenum < level.framenum) {
 			ent->client->abilityName = NULL;
 		}
 
@@ -520,6 +528,10 @@ void G_SetStats (edict_t *ent)
 		if (ent->client->dialogue_framenum < level.framenum && (item->tag != NULL && item->tag == CHATTY_ENABLE)) {
 			ent->client->showhelp = false;
 			item->tag == NULL;
+		}
+
+		if (ent->client->pie_framenum < level.framenum) {
+			ent->client->isTimerOn = false;
 		}
 	}
 
