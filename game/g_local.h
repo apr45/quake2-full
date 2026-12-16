@@ -106,7 +106,7 @@ typedef enum
 	AMMO_SLUGS,
 	// custom ammo
 		AMMO_CANDYAPPLE,
-		AMMO_PLUSHPRIZE,
+		AMMO_PLUSH,
 		AMMO_EGG,
 		AMMO_PIE
 } ammo_t;
@@ -806,8 +806,9 @@ void ValidateSelectedItem (edict_t *ent);
 void DeathmatchScoreboardMessage (edict_t *client, edict_t *killer);
 // custom hud
 	void Timer (edict_t* player, float timer);
-	void Chatty_Weapon(edict_t* ent, edict_t* other, edict_t* player, qboolean miss);
-	void Welcome_Screen(edict_t* player);
+	void Chatty_Weapon (edict_t *ent, edict_t *other, edict_t *player, qboolean miss);
+	void Welcome_Screen (edict_t *player);
+	void Prize_Indicator (edict_t *player, char *prize);
 
 //
 // g_pweapon.c
@@ -999,7 +1000,7 @@ struct gclient_s
 		void		*ctf_grapple;		// entity of grapple
 		int			ctf_grapplestate;		// true if pulling
 		float		ctf_grapplereleasetime;	// time of grapple release
-		float		ctf_regentime;		// regen tech
+
 	// timer
 		float		seconds;
 		qboolean	isTimerOn;
@@ -1178,4 +1179,8 @@ struct edict_s
 
 		// confetti
 		int			confettiColor;
+
+		// claw machine
+		qboolean	isReadytoFire;
+		float		nextFire;
 };

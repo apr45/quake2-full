@@ -633,6 +633,12 @@ void Weapon_Grenade (edict_t *ent)
 		if ((ent->client->ps.gunframe == 29) || (ent->client->ps.gunframe == 34) || (ent->client->ps.gunframe == 39) || (ent->client->ps.gunframe == 48))
 		{
 			if (rand() & 15) {
+				if (Q_stricmp(ent->client->pers.weapon->pickup_name, "pie") == 0){
+					gi.WriteByte(svc_temp_entity);
+					gi.WriteByte(TE_BFG_EXPLOSION);
+					gi.WritePosition(ent->s.origin);
+					gi.multicast(ent->s.origin, MULTICAST_PHS);
+				}
 				return;
 			}
 		}
@@ -640,10 +646,12 @@ void Weapon_Grenade (edict_t *ent)
 		if (++ent->client->ps.gunframe > 48)
 			ent->client->ps.gunframe = 16;
 		
-		gi.WriteByte(svc_temp_entity);
-		gi.WriteByte(TE_BFG_EXPLOSION);
-		gi.WritePosition(ent->s.origin);
-		gi.multicast(ent->s.origin, MULTICAST_PHS);
+		if (Q_stricmp(ent->client->pers.weapon->pickup_name, "pie") == 0){
+			gi.WriteByte(svc_temp_entity);
+			gi.WriteByte(TE_BFG_EXPLOSION);
+			gi.WritePosition(ent->s.origin);
+			gi.multicast(ent->s.origin, MULTICAST_PHS);
+		}
 		
 		return;
 	}
@@ -1512,6 +1520,7 @@ void CTFGrappleFire(edict_t* ent, vec3_t g_offset, int damage, int effect)
 		volume = 0.2;
 
 	gi.sound(ent, CHAN_RELIABLE + CHAN_WEAPON, gi.soundindex("weapons/grapple/grfire.wav"), volume, ATTN_NORM, 0);
+
 	CTFFireGrapple(ent, start, forward, damage, 500, effect);
 
 #if 0
@@ -1525,17 +1534,30 @@ void CTFGrappleFire(edict_t* ent, vec3_t g_offset, int damage, int effect)
 	PlayerNoise(ent, start, PNOISE_WEAPON);
 }
 
-void CTFWeapon_Grapple_Fire(edict_t* ent)
+void CTFWeapon_Grapple_Fire(edict_t *ent)
 {
 	int		damage;
 
 	damage = 0;
-	CTFGrappleFire(ent, vec3_origin, damage, 0);
+
+	if (!ent->nextFire || ent->nextFire < level.time) {
+		CTFGrappleFire(ent, vec3_origin, damage, 0);
+		ent->nextFire = level.time + 5;
+		ent->isReadytoFire = true;
+	}
+	else
+		gi.dprintf("CAN NOT FIRE\n");
+
 	ent->client->ps.gunframe++;
 }
 
-void CTFWeapon_Grapple (edict_t* ent)
+void CTFWeapon_Grapple(edict_t* ent)
 {
+	if (!ent && !ent->client) {
+		gi.dprintf("NULL POINTER AT CTFWEAPON_GRAPPLE FUNCTION");
+		return;
+	}
+
 	static int	pause_frames[] = { 10, 18, 27, 0 };
 	static int	fire_frames[] = { 6, 0 };
 	int prevstate;
@@ -1560,6 +1582,12 @@ void CTFWeapon_Grapple (edict_t* ent)
 		// he wants to change weapons while grappled
 		ent->client->weaponstate = WEAPON_DROPPING;
 		ent->client->ps.gunframe = 32;
+	}
+
+	if (ent->isReadytoFire != NULL && ent->isReadytoFire && ent->nextFire < level.time) {
+		gi.dprintf("READY TO FIRE\n");
+		ent->isReadytoFire = false;
+		ent->client->showhelp = false;
 	}
 
 	//prevstate = ent->client->weaponstate;

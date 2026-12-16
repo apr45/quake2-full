@@ -401,15 +401,18 @@ qboolean Pickup_Chatty(edict_t* ent, edict_t* player)
 		return;
 	}
 
+
 	// enables or diables chatty ability
 	if (!item->tag) {
 		gi.dprintf("CHATTY WEAPON ENABLED\n");
 		item->tag = CHATTY_ENABLE;
+		player->client->abilityName = ent->classname;
 	}
 	else {
 		gi.dprintf("CHATTY WEAPON DISABLED\n");
 		player->client->showhelp = false;
 		item->tag = NULL;
+		player->client->abilityName = NULL;
 	}
 
 	return true;
@@ -497,7 +500,7 @@ void	Use_Silencer (edict_t *ent, gitem_t *item)
 //	gi.sound(ent, CHAN_ITEM, gi.soundindex("items/damage.wav"), 1, ATTN_NORM, 0);
 }
 
-//======================================================================
+//-------------------------------------------------------- custom items --------------------------------------------------------
 
 void Use_Balloon (edict_t *ent, gitem_t *item)
 {
@@ -2237,7 +2240,7 @@ tank commander's head
 //-------------------------------------------------------- custom items --------------------------------------------------------
 	// candy apple
 	{
-		"ammo_grenades",
+		"item_candyapple",
 		Pickup_Ammo,
 		Use_Weapon,
 		Drop_Ammo,
@@ -2246,10 +2249,10 @@ tank commander's head
 		"models/items/ammo/grenades/medium/tris.md2", 0,
 		"models/weapons/v_handgr/tris.md2",
 		/* icon */		"a_grenades",
-		/* pickup */	"CandyApple",
+		/* pickup */	"Candy_Apple",
 		/* width */		3,
-		10,
-		"candyapple",
+		1,
+		"candy_apple",
 		IT_AMMO|IT_WEAPON,
 		WEAP_GRENADES,
 		NULL,
@@ -2257,9 +2260,9 @@ tank commander's head
 		/* precache */ "weapons/hgrent1a.wav weapons/hgrena1b.wav weapons/hgrenc1b.wav weapons/hgrenb1a.wav weapons/hgrenb2a.wav "
 	},
 
-	// plush prize
+	// plush collectable
 	{
-		"ammo_grenades",
+		"item_plush",
 		Pickup_Ammo,
 		Use_Weapon,
 		Drop_Ammo,
@@ -2268,14 +2271,14 @@ tank commander's head
 		"models/items/ammo/grenades/medium/tris.md2", 0,
 		"models/weapons/v_handgr/tris.md2",
 		/* icon */		"a_grenades",
-		/* pickup */	"PlushPrize",
+		/* pickup */	"Plush",
 		/* width */		3,
-		5,
-		"plushprize",
+		1,
+		"plush",
 		IT_AMMO | IT_WEAPON,
 		WEAP_GRENADES,
 		NULL,
-		AMMO_PLUSHPRIZE,
+		AMMO_PLUSH,
 		/* precache */ "weapons/hgrent1a.wav weapons/hgrena1b.wav weapons/hgrenc1b.wav weapons/hgrenb1a.wav weapons/hgrenb2a.wav "
 	},
 
@@ -2458,9 +2461,10 @@ tank commander's head
 	},
 
 	//-------------------------------------------------------- custom weapons --------------------------------------------------------
+	
 	// claw machine
 	{
-		"weapon_shotgun",
+		"weapon_clawmachine",
 		Pickup_Weapon,
 		Use_Weapon,
 		NULL,
@@ -2468,11 +2472,11 @@ tank commander's head
 		"misc/w_pkup.wav",
 		NULL, 0,
 		"models/weapons/grapple/tris.md2",
-		/* icon */		"w_shotgun",
-		/* pickup */	"Grapple",
+		/* icon */		"p_quad",
+		/* pickup */	"Claw_Machine",
 		0,
 		0,
-		"grapple",
+		"claw_machine",
 		IT_WEAPON | IT_STAY_COOP,
 		WEAP_GRAPPLE,
 		NULL,

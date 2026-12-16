@@ -453,7 +453,7 @@ static void Grenade_Explode (edict_t *ent)
 		if (Q_stricmp(ent->owner->client->pers.weapon->pickup_name, "candyapple") == 0) {
 			ent->enemy->slowDown = 1;
 		}
-		else if (Q_stricmp(ent->owner->client->pers.weapon->pickup_name, "acid_pie") == 0) {
+		else if (Q_stricmp(ent->owner->client->pers.weapon->pickup_name, "pie") == 0) {
 			if (!ent->enemy->isMelting) {
 				ent->enemy->pieDamage = 0.1;
 
@@ -470,7 +470,7 @@ static void Grenade_Explode (edict_t *ent)
 			else
 				ent->enemy->pieDamage += 0.1;
 		}
-		else if (Q_stricmp(ent->owner->client->pers.weapon->pickup_name, "plushprize") != 0) {
+		else if (Q_stricmp(ent->owner->client->pers.weapon->pickup_name, "plush") != 0) {
 			float	points;
 			vec3_t	v;
 			vec3_t	dir;
@@ -488,7 +488,7 @@ static void Grenade_Explode (edict_t *ent)
 		}
 	}
 
-	if ((Q_stricmp(ent->owner->client->pers.weapon->pickup_name, "candyapple") != 0) || (Q_stricmp(ent->owner->client->pers.weapon->pickup_name, "plushprize") != 0) || (Q_stricmp(ent->owner->client->pers.weapon->pickup_name, "acid_pie") != 0)) {
+	if ((Q_stricmp(ent->owner->client->pers.weapon->pickup_name, "candyapple") != 0) || (Q_stricmp(ent->owner->client->pers.weapon->pickup_name, "plush") != 0) || (Q_stricmp(ent->owner->client->pers.weapon->pickup_name, "pie") != 0)) {
 		if (ent->spawnflags & 2)
 			mod = MOD_HELD_GRENADE;
 		else if (ent->spawnflags & 1)
@@ -515,7 +515,7 @@ static void Grenade_Explode (edict_t *ent)
 	}
 	else
 	{
-		if ((Q_stricmp(ent->owner->client->pers.weapon->pickup_name, "acid_pie") == 0)) {
+		if ((Q_stricmp(ent->owner->client->pers.weapon->pickup_name, "pie") == 0)) {
 			//ent->s.modelindex = gi.modelindex("sprites/s_bfg3.sp2");
 			gi.WriteByte(TE_BFG_BIGEXPLOSION);
 		}
@@ -597,7 +597,7 @@ static void Grenade_Touch (edict_t *ent, edict_t *other, cplane_t *plane, csurfa
 				return;
 			}
 		}
-		else if (Q_stricmp(ent->owner->client->pers.weapon->pickup_name, "acid_pie") == 0) {
+		else if (Q_stricmp(ent->owner->client->pers.weapon->pickup_name, "pie") == 0) {
 			G_FreeEdict(ent);
 			return;
 		} else
@@ -675,7 +675,7 @@ void fire_grenade2 (edict_t *self, vec3_t start, vec3_t aimdir, int damage, int 
 	VectorMA (grenade->velocity, crandom() * 10.0, right, grenade->velocity);
 	VectorSet (grenade->avelocity, 300, 300, 300);
 
-	if (((Q_stricmp(self->client->pers.weapon->pickup_name, "egg") == 0)) || (Q_stricmp(self->client->pers.weapon->pickup_name, "acid_pie"))) {
+	if (((Q_stricmp(self->client->pers.weapon->pickup_name, "egg") == 0)) || (Q_stricmp(self->client->pers.weapon->pickup_name, "pie"))) {
 		grenade->movetype = MOVETYPE_TOSS;
 	}
 	else {
@@ -688,7 +688,7 @@ void fire_grenade2 (edict_t *self, vec3_t start, vec3_t aimdir, int damage, int 
 	VectorClear(grenade->mins);
 	VectorClear(grenade->maxs);
 
-	if (Q_stricmp(self->client->pers.weapon->pickup_name, "acid_pie") == 0) {
+	if (Q_stricmp(self->client->pers.weapon->pickup_name, "pie") == 0) {
 		grenade->s.modelindex = gi.modelindex("sprites/s_bfg1.sp2");
 	}
 	else {
@@ -699,7 +699,7 @@ void fire_grenade2 (edict_t *self, vec3_t start, vec3_t aimdir, int damage, int 
 	grenade->touch = Grenade_Touch;
 	grenade->nextthink = level.time + timer;
 
-	if (Q_stricmp(self->client->pers.weapon->pickup_name, "plushprize") == 0) {
+	if (Q_stricmp(self->client->pers.weapon->pickup_name, "plush") == 0) {
 		grenade->delay = level.time + 10.0f;
 		grenade->think = Grenade_Attract;
 	}
@@ -1179,18 +1179,62 @@ fire_grapple
 =================
 */
 // custom claw machine function
-	void ClawMachineGacha(edict_t* self)
+	void ClawMachineGacha(edict_t *player)
 	{
-		float randNum = 10 * crandom();
-		int chance = (randNum < 0) ? (randNum * -1) : randNum;
+		float randNum = random();
+		char *prize;
 
-		if (chance <= 5) {
-			gi.dprintf("GOT NOTHING\n");
+		if (randNum <= 0.8) {
+			randNum = random();
+
+			if (0.0 <= randNum < 0.1) {
+				gi.AddCommandString("give candy_apple");
+				prize = "You won a Candy Apple! Candy Apple added to inventory.";
+			} 
+			else if (0.1 <= randNum < 0.2) {
+				gi.AddCommandString("give plush");
+				prize = "You won a Plush Collectable! Plush Collectable added to inventory.";
+			}
+			else if (0.2 <= randNum < 0.3) {;
+				gi.AddCommandString("give balloon");
+				prize = "You won a Balloon! Balloon added to inventory.";
+			}
+			else if (0.3 <= randNum < 0.4) {
+				gi.AddCommandString("give pie");
+				prize = "You won a Pie! Pie added to inventory.";
+			}
+			else if (0.4 <= randNum < 0.5) {
+				gi.AddCommandString("give spin");
+				prize = "You won a Spin Effect! Spin automatically applied.";
+			}
+			else if (0.5 <= randNum < 0.6) {
+				gi.AddCommandString("give screen");
+				prize = "You won a Screen Effect! Screen automatically applied.";
+			}
+			else if (0.6 <= randNum < 0.7) {
+				gi.AddCommandString("give egg");
+				gi.AddCommandString("use egg");
+				prize = "You won an Egg Prop! Egg Prop automatically applied.";
+			}
+			else if (0.7 <= randNum < 0.8) {
+				gi.AddCommandString("give confetti_popper");
+				prize = "You won a Confetti Popper! Confetti Popper automatically applied.";
+			}
+			else if (0.8 <= randNum <= 1.0) {
+				gi.AddCommandString("give chatty_weapon");
+				prize = "You won a Chatty Weapon! Chatty Weapon automatically applied.";
+			}
 		}
 		else {
-			gi.dprintf("GOT SOMETHING\n");
+			randNum = random();
+			
+			if (randNum < 0.5)
+				prize = "Claw strength too week! You didn't win any prize.";
+			else
+				prize = "Claw drops prize! Better luck next time!";
 		}
 
+		Prize_Indicator(player, prize);
 	}
 
 void CTFResetGrapple (edict_t *self)
@@ -1210,8 +1254,15 @@ void CTFResetGrapple (edict_t *self)
 		cl->ps.pmove.pm_flags &= ~PMF_NO_PREDICTION;
 
 		// player wins capsule based on timing
-		if (cl->seconds == 1) {
-			ClawMachineGacha(self);
+		if (cl->seconds == 1) 
+			ClawMachineGacha(self->owner);
+		else {
+			float randNum = random();
+			
+			if (randNum < 0.5)
+				Prize_Indicator(self->owner, "You miss!");
+			else
+				Prize_Indicator(self->owner, "You let go too early!");
 		}
 
 		G_FreeEdict(self);
@@ -1222,7 +1273,7 @@ void CTFResetGrapple (edict_t *self)
 	void GrappleThink (edict_t *self)
 	{
 		if ((!self) || (!self->owner->client)) {
-			gi.dprintf("NULL POINTER AT GRAPPLE_TIMER FUNCTION");
+			gi.dprintf("NULL POINTER AT GRAPPLETHINK FUNCTION");
 			return;
 		}
 
@@ -1234,7 +1285,7 @@ void CTFResetGrapple (edict_t *self)
 			return;
 		}
 
-		self->nextthink = level.time + 0.2;
+		self->nextthink = level.time + 0.5;
 	}
 
 void CTFGrappleTouch(edict_t* self, edict_t* other, cplane_t* plane, csurface_t* surf)
@@ -1310,7 +1361,7 @@ void CTFFireGrapple(edict_t* self, vec3_t start, vec3_t dir, int damage, int spe
 	grapple->touch = CTFGrappleTouch;
 
 	// timer
-		self->client->seconds = 10.0;
+		self->client->seconds = 5.0;
 		grapple->nextthink = level.time + 0.2;
 		grapple->think = GrappleThink;
 

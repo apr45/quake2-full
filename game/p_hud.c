@@ -520,17 +520,16 @@ void G_SetStats (edict_t *ent)
 				ent->client->itemName = NULL;
 		}
 
-		if (ent->client->spin_framenum < level.framenum) {
-			ent->client->abilityName = NULL;
+		if (ent->client->abilityName != NULL) {
+			if (Q_stricmp(ent->client->abilityName, "ability_spin") == 0 && ent->client->spin_framenum < level.framenum) {
+				ent->client->abilityName = NULL;
+			}
+			else if (Q_stricmp(ent->client->abilityName, "ability_chatty") == 0 && ent->client->dialogue_framenum < level.framenum) {
+				//ent->client->showhelp = false;
+			}
 		}
 
-		gitem_t* item = FindItemByClassname("ability_chatty");
-		if (ent->client->dialogue_framenum < level.framenum && (item->tag != NULL && item->tag == CHATTY_ENABLE)) {
-			ent->client->showhelp = false;
-			item->tag == NULL;
-		}
-
-		if (ent->client->pie_framenum < level.framenum) {
+		if (ent->client->pie_framenum < level.framenum && ent->client->isTimerOn) {
 			ent->client->isTimerOn = false;
 		}
 	}
@@ -726,7 +725,7 @@ void Chatty_Weapon (edict_t* ent, edict_t* other, edict_t *player, qboolean miss
 
 /*
 ===============
-WelcomeText
+Welcome_Screen
 ===============
 */
 void Welcome_Screen (edict_t *player) {
@@ -753,5 +752,39 @@ void Welcome_Screen (edict_t *player) {
 
 	gi.WriteByte(svc_layout);
 	gi.WriteString(string);
-	gi.unicast(player->client, true);
+	gi.unicast(player, true);
+
+	return;
+}
+
+
+/*
+===============
+Prize_Indicator
+===============
+*/
+void Prize_Indicator (edict_t *player, char *prize) {
+	char string[1024];
+
+	if (!player || !player->client) {
+		gi.dprintf("NULL POINTER AT PRIZE_INDICATOR FUNCTION\n");
+		return;
+	}
+
+	player->client->showinventory = false;
+	player->client->showscores = false;
+	if (player->client->showhelp) {
+		player->client->showhelp = false;
+	}
+	
+	Com_sprintf(string, sizeof(string),
+		"xv -250 yv -100 string2 \"%s\" ",
+		prize
+	);
+
+	gi.WriteByte(svc_layout);
+	gi.WriteString(string);
+	gi.unicast(player, true);
+
+	player->client->showhelp = true;
 }
