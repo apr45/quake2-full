@@ -38,6 +38,7 @@ Try out the claw machine system to win special items and silly props. Enter the 
         - Snow Cone: Freezes clown movement for a temporary amount of time
         - Balloon: Enables player gravity depending on the number of balloons
         - Popcorn & Balloon Dog: Aim popcorn at a clown for balloon dog to track and attack
+        - Plush Collectable: Attracts nearby clowns
     2. Props automatically apply to the player if won from the claw machine.
         - Disco Ball: Forces you to spin for five seconds as screen changes colors
         - Egg Flashbomb: Throw and pick up egg until you become temporarily blinded
