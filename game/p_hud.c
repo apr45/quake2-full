@@ -338,13 +338,13 @@ void HelpComputer (edict_t *ent)
 		"xv -250 yv -100 string2 \"Claw Machine System\" "
 		"xv -240 yv -85 string2 \"- Accessed by entering 'give claw_machine' on console\" "
 		"xv -240 yv -70 string2 \"- Hold down to start timer after shooting\" "
-		"xv -240 yv -55 string2 \"- Release a second before 0 to win a capsule prize\" "
+		"xv -240 yv -55 string2 \"- Release before 0 to win a capsule prize\" "
 		//"xv -250 yv -40 string2 \" \" "
 		"xv -250 yv -25 string2 \"Special Items\" "
 		"xv -240 yv -10 string2 \"- Assist your gameplay\" "
 		"xv -240 yv 5 string2 \"- All items won go into your innventory\" "
 		"xv -240 yv 20 string2 \"- Utilize the 'use' console command to use an item\" "
-		"xv -240 yv 35 string2 \"- Item Options: Candy Apple, Snow Cone, Ballooon, Popcorn & Balloon Dog\" "
+		"xv -240 yv 35 string2 \"- Item Options: Candy Apple, Snow Cone, Ballooon, Popcorn/Balloon Dog, Plush Collectable\" "
 		//"xv -250 yv 50 string2 \" \" "
 		"xv -250 yv 65 string2 \"Silly Props\" "
 		"xv -240 yv 80 string2 \"- Used comedic effect\" "
@@ -517,7 +517,7 @@ void G_SetStats (edict_t *ent)
 		}
 
 		if (ent->client->abilityName != NULL) {
-			if (Q_stricmp(ent->client->abilityName, "ability_spin") == 0 && ent->client->discoball_framenum < level.framenum) {
+			if (Q_stricmp(ent->client->abilityName, "prop_discoball") == 0 && ent->client->discoball_framenum < level.framenum) {
 				ent->client->abilityName = NULL;
 			}
 			else if (Q_stricmp(ent->client->abilityName, "prop_chatty") == 0 && ent->client->dialogue_framenum < level.framenum && (ent->client->isDialogueEnable != NULL && ent->client->isDialogueEnable)) {

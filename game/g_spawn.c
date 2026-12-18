@@ -1013,3 +1013,31 @@ void Cmd_SpawnMonster (edict_t *ent) {
 		gi.dprintf("NO TARGET FOUND\n");
 	}
 }
+
+/*
+==================
+Cmd_SpawnPlushCollectable
+==================
+*/
+void Cmd_SpawnPlushCollectable (edict_t* ent) {
+	gitem_t* popcorn = FindItemByClassname("item_popcorn");
+
+	if (!ent) {
+		gi.dprintf("NULL POINTER AT CMD_SPAWNPLUSHCOLLECTABLE FUNCTION");
+		return;
+	}
+
+	edict_t* monster = G_Spawn();
+	vec3_t forward, spawnPos;
+
+	AngleVectors(ent->client->v_angle, forward, NULL, NULL);
+	VectorMA(ent->s.origin, 50.0, forward, spawnPos);
+	spawnPos[2] += 10.0;
+	VectorCopy(spawnPos, monster->s.origin);
+
+	SP_monster_soldier(monster);
+
+	monster->classname = "plush";
+	monster->health = 500;
+	monster->monsterinfo.aiflags |= AI_PASSIVE;
+}

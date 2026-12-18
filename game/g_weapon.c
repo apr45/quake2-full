@@ -493,8 +493,13 @@ static void Grenade_Explode (edict_t *ent)
 	if (ent->enemy)
 	{
 		if (Q_stricmp(ent->owner->client->pers.weapon->pickup_name, "candy_apple") == 0) {
-			gi.dprintf("CLOWN SLOWED DOWN BY THE STICKINESS OF THE CANDY APPLE\n");
-			ent->enemy->isSlowDown = true;
+			if (ent->enemy->isSlowDown == NULL || !ent->enemy->isSlowDown) {
+				gi.dprintf("CLOWN SLOWED DOWN BY THE STICKINESS OF THE CANDY APPLE\n");
+				ent->enemy->isSlowDown = true;
+				ent->enemy->stickyTimer = level.time + 10;
+			}
+			else
+				gi.dprintf("CLOWN ALREADY SLOWED DOWN\n");
 		}
 		else if (Q_stricmp(ent->owner->client->pers.weapon->pickup_name, "pie") == 0) {
 			if (!ent->enemy->isMelting) {
@@ -560,7 +565,7 @@ static void Grenade_Explode (edict_t *ent)
 		}
 	}
 
-	if ((Q_stricmp(ent->owner->client->pers.weapon->pickup_name, "popcorn") != 0)) {
+	if ((Q_stricmp(ent->owner->client->pers.weapon->pickup_name, "popcorn") != 0) || (Q_stricmp(ent->owner->client->pers.weapon->pickup_name, "candy_apple") != 0)) {
 		if (Q_stricmp(ent->classname, "snowcone") != 0) {
 			VectorMA(ent->s.origin, -0.02, ent->velocity, origin);
 			gi.WriteByte(svc_temp_entity);

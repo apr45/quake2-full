@@ -435,6 +435,31 @@ void M_MoveFrame (edict_t *self)
 
 void monster_think (edict_t *self)
 {
+	if (Q_stricmp(self->classname, "plush") == 0) {
+		edict_t* monster = NULL;
+
+		while ((monster = findradius(monster, self->s.origin, 300)) != NULL) {
+			if (monster == self)
+				continue;
+
+			if (monster == self->owner)
+				continue;
+
+			if (!monster->takedamage)
+				continue;
+
+			if (!(monster->svflags & SVF_MONSTER) && (!monster->client) && (strcmp(monster->classname, "misc_explobox") != 0))
+				continue;
+
+			if (monster->health == NULL || monster->health <= 0)
+				continue;
+
+			monster->enemy = self;
+			monster->monsterinfo.aiflags = AI_PLUSH;
+			//FoundTarget(monster);
+		}
+	}
+
 	M_MoveFrame (self);
 	if (self->linkcount != self->monsterinfo.linkcount)
 	{

@@ -163,8 +163,12 @@ The monster is walking it's beat
 void ai_walk (edict_t *self, float dist)
 {
 	// speed decreases if struck by candy apple
-	if (self->isSlowDown != NULL && self->isSlowDown) {
+	if ((self->isSlowDown != NULL && self->isSlowDown) && self->stickyTimer > level.time) {
 		dist *= 0.3;
+	}
+	else if (self->isSlowDown && self->stickyTimer < level.time) {
+		self->isSlowDown = false;
+		gi.dprintf("CLOWN NO LONGER SLOWED DOWN \n");
 	}
 
 	M_MoveToGoal (self, dist);
@@ -423,6 +427,18 @@ qboolean FindTarget (edict_t *self)
 
 	/*
 	if (self->monsterinfo.aiflags & AI_SNOWCONE) {
+		self->enemy = self->plush;
+		FoundTarget(self);
+		return true;
+	}
+	*/
+
+	if (self->monsterinfo.aiflags & AI_PASSIVE) {
+		return false;
+	}
+
+	/*
+	if (self->monsterinfo.aiflags & AI_PLUSH) {
 		self->enemy = self->plush;
 		FoundTarget(self);
 		return true;

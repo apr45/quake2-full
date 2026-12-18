@@ -163,6 +163,8 @@ typedef enum
 	// custom monster state
 	#define AI_BALLOONDOG		0x00008000
 	#define AI_SNOWCONE			0x00010000
+	#define AI_PASSIVE			0x00020000
+	#define AI_PLUSH			0x00040000
 
 //monster attack state
 #define AS_STRAIGHT				1
@@ -853,6 +855,7 @@ void GetChaseTarget(edict_t *ent);
 // g_spawn.c
 //
 void Cmd_SpawnMonster(edict_t *ent);
+void Cmd_SpawnPlushCollectable(edict_t *ent);
 
 //============================================================================
 
@@ -992,7 +995,7 @@ struct gclient_s
 		float	pie_framenum;
 		float	egg_framenum;
 			float	flashbang;
-
+	
 	qboolean	grenade_blew_up;
 	float		grenade_time;
 	int			silencer_shots;
@@ -1186,6 +1189,7 @@ struct edict_s
 	// custom entity attributes
 		// candy apple
 		qboolean	isSlowDown;
+		float		stickyTimer;
 
 		// plush
 		edict_t		*plush;
