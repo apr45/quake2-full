@@ -1012,6 +1012,8 @@ void ClientCommand (edict_t *ent)
 		Cmd_PlayerList_f(ent);
 	else if (Q_stricmp(cmd, "clawmachine") == 0)
 		Cmd_ClawMachine(ent);
+	else if (Q_stricmp(cmd, "balloondog") == 0)
+		Cmd_SpawnMonster(ent);
 	else	// anything that doesn't match a command will be a chat
 		Cmd_Say_f (ent, false, true);
 }

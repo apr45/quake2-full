@@ -50,7 +50,14 @@ void monster_fire_shotgun (edict_t *self, vec3_t start, vec3_t aimdir, int damag
 
 void monster_fire_blaster (edict_t *self, vec3_t start, vec3_t dir, int damage, int speed, int flashtype, int effect)
 {
-	fire_blaster (self, start, dir, damage, speed, effect, false);
+	gitem_t* item = FindItemByClassname("prop_confettipopper");
+	if (item->tag == CONFETTI_ENABLE) {
+		fire_blaster(self, start, dir, 0, speed, EF_FLAG1, false);
+		fire_blaster(self, start, dir, 0, speed, EF_FLAG2, false);
+		fire_blaster(self, start, dir, 0, speed, EF_TELEPORTER, false);
+	}
+	else
+		fire_blaster (self, start, dir, damage, speed, effect, false);
 
 	gi.WriteByte (svc_muzzleflash2);
 	gi.WriteShort (self - g_edicts);
@@ -406,10 +413,20 @@ void M_MoveFrame (edict_t *self)
 
 	index = self->s.frame - move->firstframe;
 	if (move->frame[index].aifunc)
-		if (!(self->monsterinfo.aiflags & AI_HOLD_FRAME))
-			move->frame[index].aifunc (self, move->frame[index].dist * self->monsterinfo.scale);
-		else
-			move->frame[index].aifunc (self, 0);
+		if (self->isCoccooned && self->monsterinfo.pausetime > level.time) {
+			move->frame[index].aifunc(self, 0);
+			self->monsterinfo.stand(self);
+			//self->monsterinfo.idle_time = level.time + 15 + random() * 15;
+		}
+		else if (!(self->monsterinfo.aiflags & AI_HOLD_FRAME)) {
+			if (self->health <= 0) {
+				self->die(self, self->owner, self->owner, self->dissolveDamage, self->s.origin);
+			}
+			move->frame[index].aifunc(self, move->frame[index].dist * self->monsterinfo.scale);
+		}
+		else {
+			move->frame[index].aifunc(self, move->frame[index].dist * self->monsterinfo.scale);
+		}
 
 	if (move->frame[index].thinkfunc)
 		move->frame[index].thinkfunc (self);
@@ -427,6 +444,14 @@ void monster_think (edict_t *self)
 	M_CatagorizePosition (self);
 	M_WorldEffects (self);
 	M_SetEffects (self);
+	
+	if (self->isSlowDown != NULL && self->isSlowDown) {
+		gi.WriteByte(svc_temp_entity);
+		gi.WriteByte(TE_SPARKS);
+		gi.WritePosition(self->s.origin);
+		gi.WriteDir(vec3_origin);
+		gi.multicast(self->s.origin, MULTICAST_PHS);
+	}
 
 	if (self->isMelting != NULL && self->isMelting && self->owner->client->isTimerOn) {
 		self->health -= self->pieDamage;
@@ -445,6 +470,32 @@ void monster_think (edict_t *self)
 		self->isMelting = false;
 		self->pieDamage = 0;
 		gi.dprintf("END DOT\n");
+	}
+
+	if (self->isCoccooned != NULL && self->isCoccooned && self->monsterinfo.pausetime > level.time) {
+		self->health -= self->dissolveDamage;
+
+		gi.WriteByte(svc_temp_entity);
+		gi.WriteByte(TE_BFG_EXPLOSION);
+		gi.WritePosition(self->s.origin);
+		gi.multicast(self->s.origin, MULTICAST_PHS);
+	}
+	else if (self->isCoccooned) {
+		self->isCoccooned == false;
+	}
+	
+	if (self->targetFound != NULL && self->targetFound) {
+		gi.WriteByte(svc_temp_entity);
+		gi.WriteByte(TE_LASER_SPARKS);
+		gi.WriteByte(50);
+		gi.WritePosition(self->s.origin);
+		gi.WriteDir(vec3_origin);
+		gi.WriteByte(0xDC);
+		gi.multicast(self->s.origin, MULTICAST_PHS);
+	}
+
+	if ((self->monsterinfo.aiflags & AI_BALLOONDOG) && self->enemy == NULL) {
+		G_FreeEdict(self);
 	}
 }
 

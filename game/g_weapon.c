@@ -305,7 +305,8 @@ Fires a single blaster bolt.  Used by the blaster and hyper blaster.
 void blaster_touch (edict_t *self, edict_t *other, cplane_t *plane, csurface_t *surf)
 {
 	int		mod;
-	gitem_t *item = FindItemByClassname("ability_confetti");
+	edict_t* monster = NULL;
+	gitem_t *item = FindItemByClassname("prop_confettipopper");
 
 	if (other == self->owner)
 		return;
@@ -327,7 +328,24 @@ void blaster_touch (edict_t *self, edict_t *other, cplane_t *plane, csurface_t *
 			mod = MOD_BLASTER;
 
 		if (item->tag == CONFETTI_ENABLE) {
-			T_Damage(other, self, self->owner, self->velocity, self->s.origin, plane->normal, self->dmg, 100, DAMAGE_ENERGY, mod);
+			while ((monster = findradius(monster, self->s.origin, 100)) != NULL) {
+				if (monster == self)
+					continue;
+
+				if (monster == self->owner)
+					continue;
+
+				if (!monster->takedamage)
+					continue;
+
+				if (!(monster->svflags & SVF_MONSTER) && (!monster->client) && (strcmp(monster->classname, "misc_explobox") != 0))
+					continue;
+
+				if (monster->health == NULL || monster->health <= 0)
+					continue;
+
+				T_Damage(monster, self, self->owner, self->velocity, self->s.origin, plane->normal, self->dmg, 1000, DAMAGE_ENERGY, mod);
+			}
 		}
 		else {
 			T_Damage(other, self, self->owner, self->velocity, self->s.origin, plane->normal, self->dmg, 1, DAMAGE_ENERGY, mod);
@@ -335,6 +353,27 @@ void blaster_touch (edict_t *self, edict_t *other, cplane_t *plane, csurface_t *
 	}
 	else
 	{
+		if (item->tag == CONFETTI_ENABLE) {
+			while ((monster = findradius(monster, self->s.origin, 100)) != NULL) {
+				if (monster == self)
+					continue;
+
+				if (monster == self->owner)
+					continue;
+
+				if (!monster->takedamage)
+					continue;
+
+				if (!(monster->svflags & SVF_MONSTER) && (!monster->client) && (strcmp(monster->classname, "misc_explobox") != 0))
+					continue;
+
+				if (monster->health == NULL || monster->health <= 0)
+					continue;
+
+				T_Damage(monster, self, self->owner, self->velocity, self->s.origin, plane->normal, self->dmg, 1000, DAMAGE_ENERGY, mod);
+			}
+		}
+
 		gi.WriteByte(svc_temp_entity);
 
 		if (item->tag == CONFETTI_ENABLE) {
@@ -355,6 +394,7 @@ void blaster_touch (edict_t *self, edict_t *other, cplane_t *plane, csurface_t *
 		gi.multicast (self->s.origin, MULTICAST_PVS);
 	}
 
+	/*
 	if (item->tag == CONFETTI_ENABLE) {
 		vec3_t *dir = self->velocity;
 		vec3_t	knockback;
@@ -363,6 +403,7 @@ void blaster_touch (edict_t *self, edict_t *other, cplane_t *plane, csurface_t *
 		VectorScale(dir, 1600.0 * 10 / 50, knockback);
 		VectorAdd(other->velocity, knockback, other->velocity);
 	}
+	*/
 
 	G_FreeEdict (self);
 }
@@ -392,7 +433,7 @@ void fire_blaster (edict_t *self, vec3_t start, vec3_t dir, int damage, int spee
 	VectorClear (bolt->mins);
 	VectorClear (bolt->maxs);
 
-	gitem_t* item = FindItemByClassname("ability_confetti");
+	gitem_t* item = FindItemByClassname("prop_confettipopper");
 	if (!item->tag || item->tag != CONFETTI_ENABLE)
 		bolt->s.modelindex = gi.modelindex ("models/objects/laser/tris.md2");
 	else
@@ -443,6 +484,7 @@ static void Grenade_Explode (edict_t *ent)
 {
 	vec3_t		origin;
 	int			mod;
+	gitem_t		*popcorn = FindItemByClassname("item_popcorn");
 
 	if (ent->owner->client)
 		PlayerNoise(ent->owner, ent->s.origin, PNOISE_IMPACT);
@@ -450,8 +492,9 @@ static void Grenade_Explode (edict_t *ent)
 	//FIXME: if we are onground then raise our Z just a bit since we are a point?
 	if (ent->enemy)
 	{
-		if (Q_stricmp(ent->owner->client->pers.weapon->pickup_name, "candyapple") == 0) {
-			ent->enemy->slowDown = 1;
+		if (Q_stricmp(ent->owner->client->pers.weapon->pickup_name, "candy_apple") == 0) {
+			gi.dprintf("CLOWN SLOWED DOWN BY THE STICKINESS OF THE CANDY APPLE\n");
+			ent->enemy->isSlowDown = true;
 		}
 		else if (Q_stricmp(ent->owner->client->pers.weapon->pickup_name, "pie") == 0) {
 			if (!ent->enemy->isMelting) {
@@ -470,7 +513,24 @@ static void Grenade_Explode (edict_t *ent)
 			else
 				ent->enemy->pieDamage += 0.1;
 		}
-		else if (Q_stricmp(ent->owner->client->pers.weapon->pickup_name, "plush") != 0) {
+		else if (Q_stricmp(ent->owner->client->pers.weapon->pickup_name, "popcorn") == 0) {
+			if (popcorn->info == TARGET_DISABLE) {
+				ent->owner->client->targetFound = true;
+				ent->owner->client->monsterTarget = ent->enemy;
+				ent->enemy->targetFound = true;
+				popcorn->info = TARGET_ENABLE;
+			}
+			else {
+				gi.dprintf("TARGET ALREADY SELECTED\n");
+			}
+		}
+		else if (Q_stricmp(ent->classname, "egg") == 0) {
+			ent->owner->client->egg_framenum = level.framenum + 70;
+			ent->owner->client->flashbang = 1.0;
+			G_FreeEdict(ent);
+			return;
+		}
+		else if ((Q_stricmp(ent->classname, "snowcone") != 0)) {
 			float	points;
 			vec3_t	v;
 			vec3_t	dir;
@@ -488,47 +548,47 @@ static void Grenade_Explode (edict_t *ent)
 		}
 	}
 
-	if ((Q_stricmp(ent->owner->client->pers.weapon->pickup_name, "candyapple") != 0) || (Q_stricmp(ent->owner->client->pers.weapon->pickup_name, "plush") != 0) || (Q_stricmp(ent->owner->client->pers.weapon->pickup_name, "pie") != 0)) {
-		if (ent->spawnflags & 2)
-			mod = MOD_HELD_GRENADE;
-		else if (ent->spawnflags & 1)
-			mod = MOD_HG_SPLASH;
-		else
-			mod = MOD_G_SPLASH;
-
-		if (Q_stricmp(ent->owner->client->pers.weapon->pickup_name, "egg") == 0) {
-			//T_RadiusDamage(ent, ent->owner, 0, ent->enemy, ent->dmg_radius, mod);
-		}
-		else {
+	if ((Q_stricmp(ent->owner->client->pers.weapon->pickup_name, "candy_apple") != 0) || (Q_stricmp(ent->owner->client->pers.weapon->pickup_name, "pie") != 0) || (Q_stricmp(ent->owner->client->pers.weapon->pickup_name, "popcorn") != 0)) {
+		if (Q_stricmp(ent->classname, "snowcone") != 0) {
+			if (ent->spawnflags & 2)
+				mod = MOD_HELD_GRENADE;
+			else if (ent->spawnflags & 1)
+				mod = MOD_HG_SPLASH;
+			else
+				mod = MOD_G_SPLASH;
 			T_RadiusDamage(ent, ent->owner, ent->dmg, ent->enemy, ent->dmg_radius, mod);
 		}
 	}
 
-	VectorMA(ent->s.origin, -0.02, ent->velocity, origin);
-	gi.WriteByte (svc_temp_entity);
-	if (ent->waterlevel)
-	{
-		if (ent->groundentity)
-			gi.WriteByte (TE_GRENADE_EXPLOSION_WATER);
-		else
-			gi.WriteByte (TE_ROCKET_EXPLOSION_WATER);
-	}
-	else
-	{
-		if ((Q_stricmp(ent->owner->client->pers.weapon->pickup_name, "pie") == 0)) {
-			//ent->s.modelindex = gi.modelindex("sprites/s_bfg3.sp2");
-			gi.WriteByte(TE_BFG_BIGEXPLOSION);
-		}
-		else {
-			if (ent->groundentity)
-				gi.WriteByte(TE_GRENADE_EXPLOSION);
+	if ((Q_stricmp(ent->owner->client->pers.weapon->pickup_name, "popcorn") != 0)) {
+		if (Q_stricmp(ent->classname, "snowcone") != 0) {
+			VectorMA(ent->s.origin, -0.02, ent->velocity, origin);
+			gi.WriteByte(svc_temp_entity);
+			if (ent->waterlevel)
+			{
+				if (ent->groundentity)
+					gi.WriteByte(TE_GRENADE_EXPLOSION_WATER);
+				else
+					gi.WriteByte(TE_ROCKET_EXPLOSION_WATER);
+			}
 			else
-				gi.WriteByte(TE_ROCKET_EXPLOSION);
+			{
+				if ((Q_stricmp(ent->owner->client->pers.weapon->pickup_name, "pie") == 0)) {
+					//ent->s.modelindex = gi.modelindex("sprites/s_bfg3.sp2");
+					gi.WriteByte(TE_BFG_BIGEXPLOSION);
+				}
+				else {
+					if (ent->groundentity)
+						gi.WriteByte(TE_GRENADE_EXPLOSION);
+					else
+						gi.WriteByte(TE_ROCKET_EXPLOSION);
+				}
+			}
+			gi.WritePosition(origin);
+			gi.multicast(ent->s.origin, MULTICAST_PHS);
 		}
 	}
-	gi.WritePosition (origin);
-	gi.multicast (ent->s.origin, MULTICAST_PHS);
-	
+
 	G_FreeEdict (ent);
 }
 
@@ -575,10 +635,10 @@ static void Grenade_Touch (edict_t *ent, edict_t *other, cplane_t *plane, csurfa
 
 		if (Q_stricmp(ent->owner->client->pers.weapon->pickup_name, "egg") == 0) {
 			float randNum = random();
-			gi.dprintf("%f\n", randNum);
 
-			if (randNum > 0.7) {
-				Grenade_Explode(ent);
+			if (randNum > 0.6) {
+				ent->owner->client->egg_framenum = level.framenum + 70;
+				ent->owner->client->flashbang = 1.0;
 			}
 			else {
 				edict_t* egg;
@@ -591,13 +651,12 @@ static void Grenade_Touch (edict_t *ent, edict_t *other, cplane_t *plane, csurfa
 				egg->s.modelindex = gi.modelindex("models/objects/grenade/tris.md2");
 				egg->touch = Egg_Touch;
 				gi.linkentity(egg);
-
-				G_FreeEdict(ent);
-
-				return;
 			}
+
+			G_FreeEdict(ent);
+			return;
 		}
-		else if (Q_stricmp(ent->owner->client->pers.weapon->pickup_name, "pie") == 0) {
+		else if (Q_stricmp(ent->owner->client->pers.weapon->pickup_name, "pie") == 0 || Q_stricmp(ent->owner->client->pers.weapon->pickup_name, "popcorn") == 0 || Q_stricmp(ent->owner->client->pers.weapon->pickup_name, "candy_apple") == 0) {
 			G_FreeEdict(ent);
 			return;
 		} else
@@ -608,15 +667,38 @@ static void Grenade_Touch (edict_t *ent, edict_t *other, cplane_t *plane, csurfa
 	Grenade_Explode(ent);
 }
 
-// attracts enemies to plush prize
-static void Grenade_Attract(edict_t *ent) {
+// freeze enemies around snow cone
+static void Grenade_Freeze (edict_t *ent) {
 	edict_t *monster = NULL;
 
-	while ((monster = findradius(monster, ent->s.origin, 100)) != NULL) {
-		if ((monster->svflags & SVF_MONSTER) && monster->health > 0) {
-			monster->enemy = ent;
-			FoundTarget(monster);
+	while ((monster = findradius(monster, ent->s.origin, 200)) != NULL) {
+		if (monster == ent)
+			continue;
+
+		if (monster == ent->owner)
+			continue;
+
+		if (!monster->takedamage)
+			continue;
+
+		if (!(monster->svflags & SVF_MONSTER) && (!monster->client) && (strcmp(monster->classname, "misc_explobox") != 0))
+			continue;
+
+		if (monster->health == NULL || monster->health <= 0) 
+			continue;
+		
+		/*
+		if (monster->monsterinfo.aiflags & AI_PLUSH) {
+			continue;
 		}
+
+		monster->plush = ent;
+		*/
+
+		monster->monsterinfo.aiflags = AI_SNOWCONE;
+		monster->enemy = ent;
+		FoundTarget(monster);
+
 	}
 
 	if (level.time >= ent->delay) {
@@ -699,16 +781,27 @@ void fire_grenade2 (edict_t *self, vec3_t start, vec3_t aimdir, int damage, int 
 	grenade->touch = Grenade_Touch;
 	grenade->nextthink = level.time + timer;
 
-	if (Q_stricmp(self->client->pers.weapon->pickup_name, "plush") == 0) {
+	if (Q_stricmp(self->client->pers.weapon->pickup_name, "snow_cone") == 0) {
 		grenade->delay = level.time + 10.0f;
-		grenade->think = Grenade_Attract;
+		grenade->think = Grenade_Freeze;
 	}
 	else 
 		grenade->think = Grenade_Explode;
 
 	grenade->dmg = damage;
+
 	grenade->dmg_radius = damage_radius;
-	grenade->classname = "hgrenade";
+
+	if (Q_stricmp(self->client->pers.weapon->pickup_name, "snow_cone") == 0) {
+		gi.dprintf("CLOWNS NEARBY ARE FROZEN FOR 10 SECONDS");
+		grenade->classname = "snowcone";
+	}
+	else if (Q_stricmp(self->client->pers.weapon->pickup_name, "egg") == 0) {
+		grenade->classname = "egg";
+	}
+	else
+		grenade->classname = "hgrenade";
+
 	if (held)
 		grenade->spawnflags = 3;
 	else
@@ -729,38 +822,42 @@ void fire_grenade2 (edict_t *self, vec3_t start, vec3_t aimdir, int damage, int 
 fire_rocket
 =================
 */
-void RocketThink(edict_t *self) {
+void Rocket_Think (edict_t *self) {
+	/*
+	gitem_t* popcorn = FindItemByClassname("item_popcorn");
 	edict_t *monster = NULL; 
 
 	if (!self) {
-		gi.dprintf("NULL POINTER AT ROCKETTHINK FUNCTION");
+		gi.dprintf("NULL POINTER AT ROCKET_THINK FUNCTION");
 		return;
 	}
 
-	while (((monster = findradius(monster, self->s.origin, 500)) != NULL) && (!self->targetFound)) {
-		if ((monster->svflags & SVF_MONSTER) && monster->health > 0) {
-			self->enemy = monster;
-			self->targetFound = true;
-			break;
+	
+	if (popcorn->info == TARGET_ENABLE) {
+		while (((monster = findradius(monster, self->s.origin, 5000)) != NULL) && (!self->targetFound)) {
+			if ((monster->svflags & SVF_MONSTER) && monster->health > 0 && monster->targetFound == true) {
+				self->enemy = monster;
+				break;
+			}
+		}
+
+		if (self->enemy != NULL) {
+			vec3_t distanceToEnemy;
+			VectorSubtract(self->enemy->s.origin, self->s.origin, distanceToEnemy);
+			float speed = VectorLength(self->velocity) * 0.01;
+			VectorScale(distanceToEnemy, speed, distanceToEnemy);
+			vectoangles(distanceToEnemy, self->s.angles);
+			VectorAdd(self->velocity, distanceToEnemy, self->velocity);
 		}
 	}
+	*/
 
-	if (self->enemy != NULL) {
-		vec3_t distanceToEnemy;
-		VectorSubtract(self->enemy->s.origin, self->s.origin, distanceToEnemy);
-		float speed = VectorLength(self->velocity) * 0.01;
-		VectorScale(distanceToEnemy, speed, distanceToEnemy);
-		vectoangles(distanceToEnemy, self->s.angles);
-		VectorAdd(self->velocity, distanceToEnemy, self->velocity);
-		
-	}
-
-	self->nextthink = level.time + 1;
+	self->nextthink = level.time + 0.1;
 }
 
 void rocket_touch (edict_t *ent, edict_t *other, cplane_t *plane, csurface_t *surf)
 {
-	gitem_t* item = FindItemByClassname("ability_chatty");
+	gitem_t* item = FindItemByClassname("prop_chatty");
 	qboolean hitMonster = false;
 
 	vec3_t		origin;
@@ -789,7 +886,6 @@ void rocket_touch (edict_t *ent, edict_t *other, cplane_t *plane, csurface_t *su
 	if (other->takedamage)
 	{
 		T_Damage (other, ent, ent->owner, ent->velocity, ent->s.origin, plane->normal, ent->dmg, 0, 0, MOD_ROCKET);
-
 		if (item->tag != NULL && item->tag == CHATTY_ENABLE) {
 			Chatty_Weapon(ent, other, ent->owner, false);
 			hitMonster = true;
@@ -863,7 +959,7 @@ void fire_rocket (edict_t *self, vec3_t start, vec3_t dir, int damage, int speed
 	rocket->touch = rocket_touch;
 	rocket->targetFound = false;
 	rocket->nextthink = level.time + FRAMETIME; //8000/speed;
-	rocket->think = RocketThink;
+	rocket->think = Rocket_Think;
 	rocket->dmg = damage;
 	rocket->radius_dmg = radius_damage;
 	rocket->dmg_radius = damage_radius;
@@ -991,6 +1087,7 @@ void bfg_explode (edict_t *self)
 		self->think = G_FreeEdict;
 
 	 
+	/*
 	if (exploded == 1) {
 		// sets random directions for generades
 		vec3_t dir1;
@@ -1009,10 +1106,14 @@ void bfg_explode (edict_t *self)
 
 		exploded = 0;
 	}
+	*/
 }
 
 void bfg_touch (edict_t *self, edict_t *other, cplane_t *plane, csurface_t *surf)
 {
+	gitem_t* item = FindItemByClassname("prop_chatty");
+	qboolean hitMonster = false;
+
 	if (other == self->owner)
 		return;
 
@@ -1026,10 +1127,31 @@ void bfg_touch (edict_t *self, edict_t *other, cplane_t *plane, csurface_t *surf
 		PlayerNoise(self->owner, self->s.origin, PNOISE_IMPACT);
 
 	// core explosion - prevents firing it into the wall/floor
-	if (other->takedamage)
-		//T_Damage (other, self, self->owner, self->velocity, self->s.origin, plane->normal, 200, 0, 0, MOD_BFG_BLAST);
+	if (other->takedamage) {
+		other->dissolveDamage = 0.5;
+
+		other->owner = self->owner;
+
+		other->isCoccooned = true;
+
+		other->monsterinfo.pausetime = level.time + 5;
+
+		Chatty_Weapon(self, other, self->owner, false);
+		hitMonster = true;
+	}
+		/*if (Q_stricmp(self->owner->client->pers.weapon->pickup_name, "raygun") == 0) {
+			
+		}
+		else 
+			T_Damage(other, self, self->owner, self->velocity, self->s.origin, plane->normal, 200, 0, 0, MOD_BFG_BLAST);
+		*/
+	
 	//T_RadiusDamage(self, self->owner, 200, other, 100, MOD_BFG_BLAST);
 	T_RadiusDamage(self, self->owner, 0, other, 100, MOD_BFG_BLAST);
+
+	if (hitMonster == false && (item->tag != NULL && item->tag == CHATTY_ENABLE)) {
+		Chatty_Weapon(self, other, self->owner, true);
+	}
 
 	gi.sound (self, CHAN_VOICE, gi.soundindex ("weapons/bfg__x1b.wav"), 1, ATTN_NORM, 0);
 	self->solid = SOLID_NOT;
@@ -1066,70 +1188,74 @@ void bfg_think (edict_t *self)
 	else
 		dmg = 10;
 
-	ent = NULL;
-	while ((ent = findradius(ent, self->s.origin, 256)) != NULL)
-	{
-		if (ent == self)
-			continue;
-
-		if (ent == self->owner)
-			continue;
-
-		if (!ent->takedamage)
-			continue;
-
-		if (!(ent->svflags & SVF_MONSTER) && (!ent->client) && (strcmp(ent->classname, "misc_explobox") != 0))
-			continue;
-
-		VectorMA (ent->absmin, 0.5, ent->size, point);
-
-		VectorSubtract (point, self->s.origin, dir);
-		VectorNormalize (dir);
-
-		ignore = self;
-		VectorCopy (self->s.origin, start);
-		VectorMA (start, 2048, dir, end);
-		while(1)
+	/*
+	if (Q_stricmp(self->owner->client->pers.weapon->pickup_name, "raygun") != 0) {
+		ent = NULL;
+		while ((ent = findradius(ent, self->s.origin, 256)) != NULL)
 		{
-			tr = gi.trace (start, NULL, NULL, end, ignore, CONTENTS_SOLID|CONTENTS_MONSTER|CONTENTS_DEADMONSTER);
+			if (ent == self)
+				continue;
 
-			if (!tr.ent)
-				break;
+			if (ent == self->owner)
+				continue;
 
-			// hurt it if we can
-			if ((tr.ent->takedamage) && !(tr.ent->flags & FL_IMMUNE_LASER) && (tr.ent != self->owner))
-				//T_Damage (tr.ent, self, self->owner, dir, tr.endpos, vec3_origin, dmg, 1, DAMAGE_ENERGY, MOD_BFG_LASER);
-				T_Damage(tr.ent, self, self->owner, dir, tr.endpos, vec3_origin, 0, 1, DAMAGE_ENERGY, MOD_BFG_LASER);
+			if (!ent->takedamage)
+				continue;
 
-			// if we hit something that's not a monster or player we're done
-			if (!(tr.ent->svflags & SVF_MONSTER) && (!tr.ent->client))
+			if (!(ent->svflags & SVF_MONSTER) && (!ent->client) && (strcmp(ent->classname, "misc_explobox") != 0))
+				continue;
+
+			VectorMA(ent->absmin, 0.5, ent->size, point);
+
+			VectorSubtract(point, self->s.origin, dir);
+			VectorNormalize(dir);
+
+			ignore = self;
+			VectorCopy(self->s.origin, start);
+			VectorMA(start, 2048, dir, end);
+			while (1)
 			{
-				gi.WriteByte (svc_temp_entity);
-				gi.WriteByte (TE_LASER_SPARKS);
-				gi.WriteByte (4);
-				gi.WritePosition (tr.endpos);
-				gi.WriteDir (tr.plane.normal);
-				gi.WriteByte (self->s.skinnum);
-				gi.multicast (tr.endpos, MULTICAST_PVS);
-				break;
+				tr = gi.trace(start, NULL, NULL, end, ignore, CONTENTS_SOLID | CONTENTS_MONSTER | CONTENTS_DEADMONSTER);
+
+				if (!tr.ent)
+					break;
+
+				// hurt it if we can
+				if ((tr.ent->takedamage) && !(tr.ent->flags & FL_IMMUNE_LASER) && (tr.ent != self->owner))
+					//T_Damage (tr.ent, self, self->owner, dir, tr.endpos, vec3_origin, dmg, 1, DAMAGE_ENERGY, MOD_BFG_LASER);
+					T_Damage(tr.ent, self, self->owner, dir, tr.endpos, vec3_origin, 0, 1, DAMAGE_ENERGY, MOD_BFG_LASER);
+
+				// if we hit something that's not a monster or player we're done
+				if (!(tr.ent->svflags & SVF_MONSTER) && (!tr.ent->client))
+				{
+					gi.WriteByte(svc_temp_entity);
+					gi.WriteByte(TE_LASER_SPARKS);
+					gi.WriteByte(4);
+					gi.WritePosition(tr.endpos);
+					gi.WriteDir(tr.plane.normal);
+					gi.WriteByte(self->s.skinnum);
+					gi.multicast(tr.endpos, MULTICAST_PVS);
+					break;
+				}
+
+				ignore = tr.ent;
+				VectorCopy(tr.endpos, start);
+
+				vec3_t enemyPosition;
+				VectorSubtract(self->s.origin, ent->s.origin, enemyPosition);
+				float enemySpeed = VectorLength(ent->velocity) * 0.05;
+				VectorScale(enemyPosition, enemySpeed, enemyPosition);
+				VectorAdd(ent->velocity, enemyPosition, ent->velocity);
 			}
 
-			ignore = tr.ent;
-			VectorCopy (tr.endpos, start);
-
-			vec3_t enemyPosition;
-			VectorSubtract(self->s.origin, ent->s.origin, enemyPosition);
-			float enemySpeed = VectorLength(ent->velocity) * 0.05;
-			VectorScale(enemyPosition, enemySpeed, enemyPosition);
-			VectorAdd(ent->velocity, enemyPosition, ent->velocity);
+			gi.WriteByte(svc_temp_entity);
+			gi.WriteByte(TE_BFG_LASER);
+			gi.WritePosition(self->s.origin);
+			gi.WritePosition(tr.endpos);
+			gi.multicast(self->s.origin, MULTICAST_PHS);
 		}
-
-		gi.WriteByte (svc_temp_entity);
-		gi.WriteByte (TE_BFG_LASER);
-		gi.WritePosition (self->s.origin);
-		gi.WritePosition (tr.endpos);
-		gi.multicast (self->s.origin, MULTICAST_PHS);
 	}
+	*/
 
 	self->nextthink = level.time + FRAMETIME;
 }
@@ -1192,8 +1318,8 @@ fire_grapple
 				prize = "You won a Candy Apple! Candy Apple added to inventory.";
 			} 
 			else if (0.1 <= randNum < 0.2) {
-				gi.AddCommandString("give plush");
-				prize = "You won a Plush Collectable! Plush Collectable added to inventory.";
+				gi.AddCommandString("give snow_cone");
+				prize = "You won a Snow Cone! Snow Cone Collectable added to inventory.";
 			}
 			else if (0.2 <= randNum < 0.3) {;
 				gi.AddCommandString("give balloon");

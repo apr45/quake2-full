@@ -982,3 +982,34 @@ void SP_worldspawn (edict_t *ent)
 	gi.configstring(CS_LIGHTS+63, "a");
 }
 
+/*
+==================
+Cmd_SpawnMonster
+==================
+*/
+void Cmd_SpawnMonster (edict_t *ent) {
+	gitem_t* popcorn = FindItemByClassname("item_popcorn");
+
+	if (!ent) {
+		gi.dprintf("NULL POINTER AT CMD_SPAWNMONSTER FUNCTION");
+		return;
+	}
+	
+	if (ent->client->targetFound != NULL || ent->client->targetFound) {
+		edict_t* monster = G_Spawn();
+		vec3_t forward, spawnPos;
+
+		AngleVectors(ent->client->v_angle, forward, NULL, NULL);
+		VectorMA(ent->s.origin, 50.0, forward, spawnPos);
+		spawnPos[2] += 10.0;
+		VectorCopy(spawnPos, monster->s.origin);
+
+		SP_monster_soldier(monster);
+
+		monster->client = ent->client;
+		monster->monsterinfo.aiflags |= AI_BALLOONDOG;
+	}
+	else {
+		gi.dprintf("NO TARGET FOUND\n");
+	}
+}

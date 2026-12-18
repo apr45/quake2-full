@@ -496,17 +496,9 @@ void G_SetStats (edict_t *ent)
 			ent->client->ps.stats[STAT_TIMER_ICON] = gi.imageindex("p_rebreather");
 			ent->client->ps.stats[STAT_TIMER] = (ent->client->balloon_framenum - level.framenum) / 10;
 		}
-		else if (ent->client->spin_framenum > level.framenum) {
+		else if (ent->client->discoball_framenum > level.framenum) {
 			ent->client->ps.stats[STAT_TIMER_ICON] = gi.imageindex("p_rebreather");
-			ent->client->ps.stats[STAT_TIMER] = (ent->client->spin_framenum - level.framenum) / 10;
-		}
-		else if (ent->client->screen_framenum > level.framenum) {
-			ent->client->ps.stats[STAT_TIMER_ICON] = gi.imageindex("p_rebreather");
-			ent->client->ps.stats[STAT_TIMER] = (ent->client->screen_framenum - level.framenum) / 10;
-		}
-		else if (ent->client->lemonade_framenum > level.framenum) {
-			ent->client->ps.stats[STAT_TIMER_ICON] = gi.imageindex("p_invulnerability");
-			ent->client->ps.stats[STAT_TIMER] = (ent->client->lemonade_framenum - level.framenum) / 10;
+			ent->client->ps.stats[STAT_TIMER] = (ent->client->discoball_framenum - level.framenum) / 10;
 		}
 	else
 	{
@@ -516,16 +508,15 @@ void G_SetStats (edict_t *ent)
 		if (ent->client->itemName != NULL) {
 			if (Q_stricmp(ent->client->itemName, "item_balloon") == 0 && ent->client->balloon_framenum < level.framenum)
 				ent->client->itemName = NULL;
-			else if (Q_stricmp(ent->client->itemName, "item_lemonade") == 0 && ent->client->lemonade_framenum < level.framenum)
-				ent->client->itemName = NULL;
 		}
 
 		if (ent->client->abilityName != NULL) {
-			if (Q_stricmp(ent->client->abilityName, "ability_spin") == 0 && ent->client->spin_framenum < level.framenum) {
+			if (Q_stricmp(ent->client->abilityName, "ability_spin") == 0 && ent->client->discoball_framenum < level.framenum) {
 				ent->client->abilityName = NULL;
 			}
-			else if (Q_stricmp(ent->client->abilityName, "ability_chatty") == 0 && ent->client->dialogue_framenum < level.framenum) {
-				//ent->client->showhelp = false;
+			else if (Q_stricmp(ent->client->abilityName, "prop_chatty") == 0 && ent->client->dialogue_framenum < level.framenum && (ent->client->isDialogueEnable != NULL && ent->client->isDialogueEnable)) {
+				ent->client->showhelp = false;
+				ent->client->isDialogueEnable = false;
 			}
 		}
 
@@ -697,7 +688,8 @@ void Chatty_Weapon (edict_t* ent, edict_t* other, edict_t *player, qboolean miss
 			player->client->missCount++;
 		}
 		else {
-			Knockback(other, ent->velocity, 100);
+			Knockback(player, ent->velocity, 100);
+			return;
 		}
 	}
 	else {
@@ -718,9 +710,10 @@ void Chatty_Weapon (edict_t* ent, edict_t* other, edict_t *player, qboolean miss
 
 	gi.WriteByte(svc_layout);
 	gi.WriteString(string);
-	gi.unicast(player->client, true);
+	gi.unicast(player, true);
 
 	player->client->dialogue_framenum = level.framenum + 30;
+	player->client->isDialogueEnable = true;
 }
 
 /*

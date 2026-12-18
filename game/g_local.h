@@ -106,9 +106,10 @@ typedef enum
 	AMMO_SLUGS,
 	// custom ammo
 		AMMO_CANDYAPPLE,
-		AMMO_PLUSH,
+		AMMO_SNOWCONE,
 		AMMO_EGG,
-		AMMO_PIE
+		AMMO_PIE,
+		AMMO_POPCORN
 } ammo_t;
 
 // custom enum
@@ -120,9 +121,12 @@ typedef enum
 	} ctfgrapplestate_t;
 
 	typedef enum {
+		TEMP,
 		CONFETTI_ENABLE,
-		CHATTY_ENABLE
-	} abilities_state;
+		CHATTY_ENABLE,
+		TARGET_ENABLE,
+		TARGET_DISABLE
+	} item_state;
 
 //deadflag
 #define DEAD_NO					0
@@ -156,6 +160,9 @@ typedef enum
 #define AI_COMBAT_POINT			0x00001000
 #define AI_MEDIC				0x00002000
 #define AI_RESURRECTING			0x00004000
+	// custom monster state
+	#define AI_BALLOONDOG		0x00008000
+	#define AI_SNOWCONE			0x00010000
 
 //monster attack state
 #define AS_STRAIGHT				1
@@ -842,6 +849,11 @@ void ChaseNext(edict_t *ent);
 void ChasePrev(edict_t *ent);
 void GetChaseTarget(edict_t *ent);
 
+//
+// g_spawn.c
+//
+void Cmd_SpawnMonster(edict_t *ent);
+
 //============================================================================
 
 // client_t->anim_priority
@@ -974,11 +986,12 @@ struct gclient_s
 	float		enviro_framenum;
 		// items & abilites timers
 		float	balloon_framenum;
-		float	spin_framenum;
-		float	screen_framenum;
+		float	discoball_framenum;
 		float	dialogue_framenum;
+			qboolean	isDialogueEnable;
 		float	pie_framenum;
-		float	lemonade_framenum;
+		float	egg_framenum;
+			float	flashbang;
 
 	qboolean	grenade_blew_up;
 	float		grenade_time;
@@ -1014,6 +1027,11 @@ struct gclient_s
 
 	// miss
 		int			missCount;
+
+	// monster target
+		qboolean	targetFound;
+		edict_t		*monsterTarget;
+
 };
 
 
@@ -1167,7 +1185,10 @@ struct edict_s
 
 	// custom entity attributes
 		// candy apple
-		int			slowDown;
+		qboolean	isSlowDown;
+
+		// plush
+		edict_t		*plush;
 
 		// acid pie
 		edict_t		*pie;
@@ -1180,7 +1201,12 @@ struct edict_s
 		// confetti
 		int			confettiColor;
 
-		// claw machine
-		qboolean	isReadytoFire;
-		float		nextFire;
+		// weapons
+			// claw machine
+			qboolean	isReadytoFire;
+			float		nextFire;
+
+			// cotton candy raygun
+			qboolean	isCoccooned;
+			float		dissolveDamage;
 };

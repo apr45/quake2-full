@@ -499,6 +499,11 @@ void T_Damage (edict_t *targ, edict_t *inflictor, edict_t *attacker, vec3_t dir,
 			if ((targ->svflags & SVF_MONSTER) || (client))
 				targ->flags |= FL_NO_KNOCKBACK;
 			Killed (targ, inflictor, attacker, take, point);
+
+			gitem_t* popcorn = FindItemByClassname("item_popcorn");
+			popcorn->info = TARGET_DISABLE;
+			targ->targetFound = false;
+
 			return;
 		}
 	}
@@ -583,7 +588,8 @@ Knockback
 void Knockback(edict_t* ent, vec3_t dir, float knockback) {
 	vec3_t	kvel;
 
+	VectorNegate(dir, dir);
 	VectorNormalize(dir);
-	VectorScale(dir, 160.0f * knockback / 50, kvel);
+	VectorScale(dir, 1000.0f * knockback / 50, kvel);
 	VectorAdd(ent->velocity, kvel, ent->velocity);
 }

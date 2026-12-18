@@ -338,10 +338,10 @@ qboolean Pickup_Pack (edict_t *ent, edict_t *other)
 
 //-------------------------------------------------------- custom abilites --------------------------------------------------------
 
-qboolean Pickup_Spin (edict_t *ent, edict_t *player)
+qboolean Pickup_DiscoBall (edict_t *ent, edict_t *player)
 {
 	if (!ent || !player || !player->client) {
-		gi.dprintf("NULL POINTER AT PICKUP_SPIN FUNCTION");
+		gi.dprintf("NULL POINTER AT PICKUP_DISCOBALL FUNCTION");
 		return;
 	}
 
@@ -349,30 +349,14 @@ qboolean Pickup_Spin (edict_t *ent, edict_t *player)
 	player->client->abilityName = ent->classname;
 
 	// sets spin effect timer
-	player->client->spin_framenum = level.framenum + 50;
+	player->client->discoball_framenum = level.framenum + 50;
 
 	return true;
 }
 
-qboolean Pickup_Screen (edict_t *ent, edict_t *player)
+qboolean Pickup_Confetti (edict_t *ent, edict_t *player)
 {
-	if (!ent || !player || !player->client) {
-		gi.dprintf("NULL POINTER AT PICKUP_SCREEN FUNCTION");
-		return;
-	}
-
-	// enables screen effect
-	player->client->abilityName = ent->classname;
-
-	// sets screen effect timer
-	player->client->screen_framenum = level.framenum + 50;
-
-	return true;
-}
-
-qboolean Pickup_Confetti(edict_t* ent, edict_t* player)
-{
-	gitem_t* item = FindItemByClassname("ability_confetti");
+	gitem_t* item = FindItemByClassname("prop_confettipopper");
 
 	if (!ent || !player || !player->client) {
 		gi.dprintf("NULL POINTER AT PICKUP_CONFETTI FUNCTION\n");
@@ -394,13 +378,12 @@ qboolean Pickup_Confetti(edict_t* ent, edict_t* player)
 
 qboolean Pickup_Chatty(edict_t* ent, edict_t* player)
 {
-	gitem_t* item = FindItemByClassname("ability_chatty");
+	gitem_t* item = FindItemByClassname("prop_chatty");
 
 	if (!ent || !player || !player->client) {
 		gi.dprintf("NULL POINTER AT PICKUP_CHATTY FUNCTION\n");
 		return;
 	}
-
 
 	// enables or diables chatty ability
 	if (!item->tag) {
@@ -522,25 +505,6 @@ void Use_Balloon (edict_t *ent, gitem_t *item)
 	// sets balloon timer
 	ent->client->balloon_framenum = level.framenum + 100;
 }
-
-void Use_Lemonade (edict_t *ent, gitem_t *item)
-{
-	if (!ent || !ent->client || !item) {
-		gi.dprintf("NULL POINTER AT USE_LEMONADE FUNCTION");
-		return;
-	}
-
-	// subtract lemonade item from list
-	ent->client->pers.inventory[ITEM_INDEX(item)]--;
-	ValidateSelectedItem(ent);
-
-	// enables sprint
-	ent->client->itemName = item->classname;
-
-	// sets sprint timer
-	ent->client->lemonade_framenum = level.framenum + 100;
-}
-
 //======================================================================
 
 qboolean Pickup_Key (edict_t *ent, edict_t *other)
@@ -1656,7 +1620,7 @@ always owned, never in the world
 /* icon */		"w_bfg",
 /* pickup */	"BFG10K",
 		0,
-		50,
+		1,
 		"Cells",
 		IT_WEAPON|IT_STAY_COOP,
 		WEAP_BFG,
@@ -2238,12 +2202,13 @@ tank commander's head
 	},
 
 //-------------------------------------------------------- custom items --------------------------------------------------------
-	// candy apple
+	
+// candy apple
 	{
 		"item_candyapple",
 		Pickup_Ammo,
 		Use_Weapon,
-		Drop_Ammo,
+		NULL,
 		Weapon_Grenade,
 		"misc/am_pkup.wav",
 		"models/items/ammo/grenades/medium/tris.md2", 0,
@@ -2260,25 +2225,25 @@ tank commander's head
 		/* precache */ "weapons/hgrent1a.wav weapons/hgrena1b.wav weapons/hgrenc1b.wav weapons/hgrenb1a.wav weapons/hgrenb2a.wav "
 	},
 
-	// plush collectable
+	// snow cone
 	{
-		"item_plush",
+		"item_snowcone",
 		Pickup_Ammo,
 		Use_Weapon,
-		Drop_Ammo,
+		NULL,
 		Weapon_Grenade,
 		"misc/am_pkup.wav",
 		"models/items/ammo/grenades/medium/tris.md2", 0,
 		"models/weapons/v_handgr/tris.md2",
 		/* icon */		"a_grenades",
-		/* pickup */	"Plush",
+		/* pickup */	"Snow_Cone",
 		/* width */		3,
 		1,
-		"plush",
+		"snow_cone",
 		IT_AMMO | IT_WEAPON,
 		WEAP_GRENADES,
 		NULL,
-		AMMO_PLUSH,
+		AMMO_SNOWCONE,
 		/* precache */ "weapons/hgrent1a.wav weapons/hgrena1b.wav weapons/hgrenc1b.wav weapons/hgrenb1a.wav weapons/hgrenb2a.wav "
 	},
 
@@ -2304,56 +2269,34 @@ tank commander's head
 		/* precache */ ""
 	},
 
-	// acid pie
+	// popcorn tracker
 	{
-		"item_acidpie",
+		"item_popcorn",
 		Pickup_Ammo,
 		Use_Weapon,
-		Drop_Ammo,
+		NULL,
 		Weapon_Grenade,
-		"misc/am_pkup.wav",
+		"items/pkup.wav",
 		"models/items/ammo/grenades/medium/tris.md2", 0,
-		"sprites/s_bfg1.sp2",
-		/* icon */		"a_grenades",
-		/* pickup */	"Pie",
-		/* width */		3,
+		"models/weapons/v_handgr/tris.md2",
+		/* icon */		"p_quad",
+		/* pickup */	"Popcorn",
+		3,
 		1,
-		"pie",
+		"popcorn",
 		IT_AMMO | IT_WEAPON,
 		WEAP_GRENADES,
-		NULL,
-		AMMO_PIE,
-		/* precache */ "weapons/hgrent1a.wav weapons/hgrena1b.wav weapons/hgrenc1b.wav weapons/hgrenb1a.wav weapons/hgrenb2a.wav "
-	},
-
-	// fresh lemonade
-	{
-		"item_lemonade",
-		Pickup_Powerup,
-		Use_Lemonade,
-		NULL,
-		NULL,
-		"misc/w_pkup.wav",
-		NULL, 0,
-		NULL,
-		/* icon */		"p_quad",
-		/* pickup */	"Lemonade",
-		0,
-		0,
-		"lemonade",
-		IT_STAY_COOP | IT_POWERUP,
-		0,
-		NULL,
-		0,
-		/* precache */ ""
+		TARGET_DISABLE,
+		AMMO_POPCORN,
+		/* precache */ "weapons/hgrent1a.wav weapons/hgrena1b.wav weapons/hgrenc1b.wav weapons/hgrenb1a.wav weapons/hgrenb2a.wav"
 	},
 
 	//-------------------------------------------------------- custom props --------------------------------------------------------
 	
-	// spin effect
+	// disco ball
 	{
-		"ability_spin",
-		Pickup_Spin,
+		"prop_discoball",
+		Pickup_DiscoBall,
 		NULL,
 		NULL,
 		NULL,
@@ -2361,7 +2304,7 @@ tank commander's head
 		NULL, 0,
 		NULL,
 		/* icon */		"p_quad",
-		/* pickup */	"Spin",
+		/* pickup */	"Disco_Ball",
 		2,
 		0,
 		NULL,
@@ -2372,34 +2315,12 @@ tank commander's head
 		/* precache */ ""
 	},
 
-	// screen effect
+	// egg prop
 	{
-		"ability_screen",
-		Pickup_Screen,
-		NULL,
-		NULL,
-		NULL,
-		"items/pkup.wav",
-		NULL, 0,
-		NULL,
-		/* icon */		"p_quad",
-		/* pickup */	"Screen",
-		2,
-		0,
-		NULL,
-		0,
-		0,
-		NULL,
-		0,
-		/* precache */ ""
-	},
-
-	// egg effect
-	{
-		"ability_egg",
+		"prop_egg",
 		Pickup_Ammo,
 		Use_Weapon,
-		Drop_Ammo,
+		NULL,
 		Weapon_Grenade,
 		"items/pkup.wav",
 		"models/items/ammo/grenades/medium/tris.md2", 0,
@@ -2418,7 +2339,7 @@ tank commander's head
 
 	// confetti popper
 	{
-		"ability_confetti",
+		"prop_confettipopper",
 		Pickup_Confetti,
 		NULL,
 		NULL,
@@ -2440,7 +2361,7 @@ tank commander's head
 
 	// chatty weapon
 	{
-		"ability_chatty",
+		"prop_chatty",
 		Pickup_Chatty,
 		NULL,
 		NULL,
@@ -2482,6 +2403,28 @@ tank commander's head
 		NULL,
 		0,
 		/* precache */ "weapons/shotgf1b.wav weapons/shotgr1b.wav"
+	},
+
+	// acid pie
+	{
+		"weapon_acidpie",
+		Pickup_Ammo,
+		Use_Weapon,
+		Drop_Ammo,
+		Weapon_Grenade,
+		"misc/am_pkup.wav",
+		"models/items/ammo/grenades/medium/tris.md2", 0,
+		"sprites/s_bfg1.sp2",
+		/* icon */		"a_grenades",
+		/* pickup */	"Pie",
+		/* width */		3,
+		1,
+		"pie",
+		IT_AMMO | IT_WEAPON,
+		WEAP_GRENADES,
+		NULL,
+		AMMO_PIE,
+		/* precache */ "weapons/hgrent1a.wav weapons/hgrena1b.wav weapons/hgrenc1b.wav weapons/hgrenb1a.wav weapons/hgrenb2a.wav "
 	},
 
 	// end of list marker

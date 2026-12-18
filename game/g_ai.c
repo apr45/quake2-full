@@ -163,7 +163,7 @@ The monster is walking it's beat
 void ai_walk (edict_t *self, float dist)
 {
 	// speed decreases if struck by candy apple
-	if (self->slowDown == 1) {
+	if (self->isSlowDown != NULL && self->isSlowDown) {
 		dist *= 0.3;
 	}
 
@@ -414,6 +414,20 @@ qboolean FindTarget (edict_t *self)
 	edict_t		*client;
 	qboolean	heardit;
 	int			r;
+
+	if (self->monsterinfo.aiflags & AI_BALLOONDOG) {
+		self->enemy = self->client->monsterTarget;
+		FoundTarget(self);
+		return true;
+	}
+
+	/*
+	if (self->monsterinfo.aiflags & AI_SNOWCONE) {
+		self->enemy = self->plush;
+		FoundTarget(self);
+		return true;
+	}
+	*/
 
 	if (self->monsterinfo.aiflags & AI_GOOD_GUY)
 	{
@@ -930,7 +944,7 @@ void ai_run (edict_t *self, float dist)
 	vec3_t		left_target, right_target;
 
 	// speed decreases if struck by candy apple
-	if (self->slowDown == 1) {
+	if (self->isSlowDown == true) {
 		dist *= 0.3;
 	}
 

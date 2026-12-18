@@ -1763,7 +1763,7 @@ void ClientThink (edict_t *ent, usercmd_t *ucmd)
 			UpdateChaseCam(other);
 	}
 
-	if (client->abilityName != NULL && Q_stricmp(client->abilityName, "ability_spin") == 0) {
+	if (client->abilityName != NULL && Q_stricmp(client->abilityName, "prop_discoball") == 0) {
 		float temp = SHORT2ANGLE(client->ps.pmove.delta_angles[1]);
 		temp += 90.f * FRAMETIME;
 		client->ps.pmove.delta_angles[1] = ANGLE2SHORT(temp);
