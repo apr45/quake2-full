@@ -299,7 +299,7 @@ Draw help computer.
 */
 void HelpComputer (edict_t *ent)
 {
-	char	string[1024];
+	char	string[1200];
 	char	*sk;
 
 	/*
@@ -331,19 +331,25 @@ void HelpComputer (edict_t *ent)
 	*/
 
 	Com_sprintf(string, sizeof(string),
+		"xv -250 yv -160 string2 \"Carnival Weapons\" "
+		"xv -240 yv -145 string2 \"- Accessed using the console 'give' command\" "
+		"xv -240 yv -130 string2 \"- Weapon Options: Cotton Candy Raygun, Acid Pie\" "
+		//"xv -250 yv -115 string2 \" \" "
 		"xv -250 yv -100 string2 \"Claw Machine System\" "
-		"xv -240 yv -85 string2 \"- Access claw machine by entering 'give claw_machine' on console\" "
-		"xv -240 yv -70 string2 \"- Once you shoot the claw hand, hold down to start a timer\" "
+		"xv -240 yv -85 string2 \"- Accessed by entering 'give claw_machine' on console\" "
+		"xv -240 yv -70 string2 \"- Hold down to start timer after shooting\" "
 		"xv -240 yv -55 string2 \"- Release a second before 0 to win a capsule prize\" "
-		"xv -250 yv -40 string2 \" \" "
+		//"xv -250 yv -40 string2 \" \" "
 		"xv -250 yv -25 string2 \"Special Items\" "
-		"xv -240 yv -10 string2 \"- Earn from the claw machine to assist your gameplay\" "
+		"xv -240 yv -10 string2 \"- Assist your gameplay\" "
 		"xv -240 yv 5 string2 \"- All items won go into your innventory\" "
 		"xv -240 yv 20 string2 \"- Utilize the 'use' console command to use an item\" "
-		"xv -250 yv 35 string2 \" \" "
-		"xv -250 yv 50 string2 \"Silly Props\" "
-		"xv -240 yv 65 string2 \"- Receive from the claw machine for comedic effect\" "
-		"xv -240 yv 80 string2 \"- Automatically applied after winning\" "
+		"xv -240 yv 35 string2 \"- Item Options: Candy Apple, Snow Cone, Ballooon, Popcorn & Balloon Dog\" "
+		//"xv -250 yv 50 string2 \" \" "
+		"xv -250 yv 65 string2 \"Silly Props\" "
+		"xv -240 yv 80 string2 \"- Used comedic effect\" "
+		"xv -240 yv 95 string2 \"- Automatically applied after winning\" "
+		"xv -240 yv 110 string2 \"- Prop Options: Disco Ball, Egg Flashbomb, Confetti Popper, Chatty Weapon\" "
 	);
 
 	gi.WriteByte (svc_layout);
