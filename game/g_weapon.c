@@ -307,6 +307,8 @@ void blaster_touch (edict_t *self, edict_t *other, cplane_t *plane, csurface_t *
 	int		mod;
 	edict_t* monster = NULL;
 	gitem_t *item = FindItemByClassname("prop_confettipopper");
+	gitem_t* chatty = FindItemByClassname("prop_chatty");
+	qboolean hitMonster = false;
 
 	if (other == self->owner)
 		return;
@@ -350,6 +352,13 @@ void blaster_touch (edict_t *self, edict_t *other, cplane_t *plane, csurface_t *
 		else {
 			T_Damage(other, self, self->owner, self->velocity, self->s.origin, plane->normal, self->dmg, 1, DAMAGE_ENERGY, mod);
 		}
+
+		/*
+		if (hitMonster == false && (chatty->tag != NULL && chatty->tag == CHATTY_ENABLE)) {
+			Chatty_Weapon(self, other, self->owner, false);
+			hitMonster = true;
+		}
+		*/
 	}
 	else
 	{
@@ -392,6 +401,12 @@ void blaster_touch (edict_t *self, edict_t *other, cplane_t *plane, csurface_t *
 				gi.WriteDir(plane->normal);
 		}
 		gi.multicast (self->s.origin, MULTICAST_PVS);
+
+		/*
+		if (hitMonster == false && (chatty->tag != NULL && chatty->tag == CHATTY_ENABLE)) {
+			Chatty_Weapon(self, other, self->owner, false);
+		}
+		*/
 	}
 
 	/*
@@ -485,6 +500,8 @@ static void Grenade_Explode (edict_t *ent)
 	vec3_t		origin;
 	int			mod;
 	gitem_t		*popcorn = FindItemByClassname("item_popcorn");
+	gitem_t* item = FindItemByClassname("prop_chatty");
+	qboolean hitMonster = false;
 
 	if (ent->owner->client)
 		PlayerNoise(ent->owner, ent->s.origin, PNOISE_IMPACT);
@@ -550,6 +567,13 @@ static void Grenade_Explode (edict_t *ent)
 			else
 				mod = MOD_GRENADE;
 			T_Damage(ent->enemy, ent, ent->owner, dir, ent->s.origin, vec3_origin, (int)points, (int)points, DAMAGE_RADIUS, mod);
+
+			/*
+			if (hitMonster == false && (item->tag != NULL && item->tag == CHATTY_ENABLE)) {
+				Chatty_Weapon(ent, ent->enemy, ent->owner, false);
+				hitMonster = true;
+			}
+			*/
 		}
 	}
 
@@ -591,6 +615,11 @@ static void Grenade_Explode (edict_t *ent)
 			}
 			gi.WritePosition(origin);
 			gi.multicast(ent->s.origin, MULTICAST_PHS);
+			/*
+			if (hitMonster == false && (item->tag != NULL && item->tag == CHATTY_ENABLE)) {
+				Chatty_Weapon(ent, ent->enemy, ent->owner, true);
+			}
+			*/
 		}
 	}
 
@@ -1133,13 +1162,13 @@ void bfg_touch (edict_t *self, edict_t *other, cplane_t *plane, csurface_t *surf
 
 	// core explosion - prevents firing it into the wall/floor
 	if (other->takedamage) {
-		other->dissolveDamage = 25;
+		other->dissolveDamage = 15;
 
 		other->owner = self->owner;
 
 		other->isCoccooned = true;
 
-		other->monsterinfo.pausetime = level.time + 5;
+		other->monsterinfo.pausetime = level.time + 5.0f;
 
 		gi.dprintf("CLOWN COCCOONED\n");
 

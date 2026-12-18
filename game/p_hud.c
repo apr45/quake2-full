@@ -695,6 +695,8 @@ void Chatty_Weapon (edict_t* ent, edict_t* other, edict_t *player, qboolean miss
 		}
 		else {
 			Knockback(player, ent->velocity, 100);
+
+			player->client->missCount = 0;
 			return;
 		}
 	}

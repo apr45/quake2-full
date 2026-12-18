@@ -1001,7 +1001,7 @@ void Cmd_SpawnMonster (edict_t *ent) {
 
 		AngleVectors(ent->client->v_angle, forward, NULL, NULL);
 		VectorMA(ent->s.origin, 50.0, forward, spawnPos);
-		spawnPos[2] += 10.0;
+		spawnPos[2] += 20.0;
 		VectorCopy(spawnPos, monster->s.origin);
 
 		SP_monster_soldier(monster);
@@ -1032,7 +1032,7 @@ void Cmd_SpawnPlushCollectable (edict_t* ent) {
 
 	AngleVectors(ent->client->v_angle, forward, NULL, NULL);
 	VectorMA(ent->s.origin, 50.0, forward, spawnPos);
-	spawnPos[2] += 10.0;
+	spawnPos[2] += 20.0;
 	VectorCopy(spawnPos, monster->s.origin);
 
 	SP_monster_soldier(monster);
