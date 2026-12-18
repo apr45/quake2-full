@@ -454,10 +454,11 @@ void monster_think (edict_t *self)
 	}
 
 	if (self->isMelting != NULL && self->isMelting && self->owner->client->isTimerOn) {
+		gi.dprintf("HEALTH: %i\n", self->health);
 		self->health -= self->pieDamage;
 
 		gi.WriteByte(svc_temp_entity);
-		gi.WriteByte(TE_BFG_EXPLOSION);
+		gi.WriteByte(TE_BFG_BIGEXPLOSION);
 		gi.WritePosition(self->s.origin);
 		gi.multicast(self->s.origin, MULTICAST_PHS);
 
@@ -469,10 +470,11 @@ void monster_think (edict_t *self)
 	else if (self->isMelting) {
 		self->isMelting = false;
 		self->pieDamage = 0;
-		gi.dprintf("END DOT\n");
+		gi.dprintf("CLOWN STOP MELTING\n");
 	}
 
 	if (self->isCoccooned != NULL && self->isCoccooned && self->monsterinfo.pausetime > level.time) {
+		gi.dprintf("HEALTH: %i\n", self->health);
 		self->health -= self->dissolveDamage;
 
 		gi.WriteByte(svc_temp_entity);
@@ -482,6 +484,7 @@ void monster_think (edict_t *self)
 	}
 	else if (self->isCoccooned) {
 		self->isCoccooned == false;
+		gi.dprintf("CLOWN FREED FROM COCCOON\n");
 	}
 	
 	if (self->targetFound != NULL && self->targetFound) {

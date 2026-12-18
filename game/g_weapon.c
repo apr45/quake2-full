@@ -498,17 +498,17 @@ static void Grenade_Explode (edict_t *ent)
 		}
 		else if (Q_stricmp(ent->owner->client->pers.weapon->pickup_name, "pie") == 0) {
 			if (!ent->enemy->isMelting) {
-				ent->enemy->pieDamage = 0.1;
+				ent->enemy->pieDamage = 5;
 
 				ent->enemy->pie = ent;
 				ent->enemy->owner = ent->owner;
 
-				ent->owner->client->pie_framenum = level.framenum + 50;
+				ent->owner->client->pie_framenum = level.framenum + 100;
 				ent->owner->client->isTimerOn = true;
 
 				ent->enemy->isMelting = true;
 
-				gi.dprintf("START DOT\n");
+				gi.dprintf("CLOWN MELTING\n");
 			}
 			else
 				ent->enemy->pieDamage += 0.1;
@@ -1128,7 +1128,7 @@ void bfg_touch (edict_t *self, edict_t *other, cplane_t *plane, csurface_t *surf
 
 	// core explosion - prevents firing it into the wall/floor
 	if (other->takedamage) {
-		other->dissolveDamage = 0.5;
+		other->dissolveDamage = 25;
 
 		other->owner = self->owner;
 
@@ -1136,8 +1136,12 @@ void bfg_touch (edict_t *self, edict_t *other, cplane_t *plane, csurface_t *surf
 
 		other->monsterinfo.pausetime = level.time + 5;
 
-		Chatty_Weapon(self, other, self->owner, false);
-		hitMonster = true;
+		gi.dprintf("CLOWN COCCOONED\n");
+
+		if (hitMonster == false && (item->tag != NULL && item->tag == CHATTY_ENABLE)) {
+			Chatty_Weapon(self, other, self->owner, false);
+			hitMonster = true;
+		}
 	}
 		/*if (Q_stricmp(self->owner->client->pers.weapon->pickup_name, "raygun") == 0) {
 			
@@ -1313,42 +1317,50 @@ fire_grapple
 		if (randNum <= 0.8) {
 			randNum = random();
 
-			if (0.0 <= randNum < 0.1) {
+			if (0.0 <= randNum < 0.2) {
 				gi.AddCommandString("give candy_apple");
 				prize = "You won a Candy Apple! Candy Apple added to inventory.";
 			} 
-			else if (0.1 <= randNum < 0.2) {
+			else if (0.2 <= randNum < 0.3) {
 				gi.AddCommandString("give snow_cone");
 				prize = "You won a Snow Cone! Snow Cone Collectable added to inventory.";
 			}
-			else if (0.2 <= randNum < 0.3) {;
+			else if (0.3 <= randNum < 0.4) {;
 				gi.AddCommandString("give balloon");
 				prize = "You won a Balloon! Balloon added to inventory.";
 			}
-			else if (0.3 <= randNum < 0.4) {
-				gi.AddCommandString("give pie");
-				prize = "You won a Pie! Pie added to inventory.";
-			}
 			else if (0.4 <= randNum < 0.5) {
-				gi.AddCommandString("give spin");
-				prize = "You won a Spin Effect! Spin automatically applied.";
+				gi.AddCommandString("give popcorn");
+				prize = "You won Popcorn! Popcorn added to inventory.";
 			}
 			else if (0.5 <= randNum < 0.6) {
-				gi.AddCommandString("give screen");
-				prize = "You won a Screen Effect! Screen automatically applied.";
+				gi.AddCommandString("give disco_ball");
+				prize = "You won a Disco Ball! Disco Ball automatically applied.";
 			}
 			else if (0.6 <= randNum < 0.7) {
 				gi.AddCommandString("give egg");
 				gi.AddCommandString("use egg");
-				prize = "You won an Egg Prop! Egg Prop automatically applied.";
+				prize = "You won an Egg Flashbang! Egg Flashbang automatically applied.";
 			}
 			else if (0.7 <= randNum < 0.8) {
-				gi.AddCommandString("give confetti_popper");
-				prize = "You won a Confetti Popper! Confetti Popper automatically applied.";
+				gitem_t* item = FindItemByClassname("prop_confettipopper");
+
+				if (item->tag == CONFETTI_ENABLE)
+					prize = "You already won Cofetti Popper!";
+				else {
+					gi.AddCommandString("give confetti_popper");
+					prize = "You won a Confetti Popper! Confetti Popper automatically applied.";
+				}
 			}
 			else if (0.8 <= randNum <= 1.0) {
-				gi.AddCommandString("give chatty_weapon");
-				prize = "You won a Chatty Weapon! Chatty Weapon automatically applied.";
+				gitem_t* item = FindItemByClassname("prop_chatty");
+
+				if (item->tag == CHATTY_ENABLE)
+					prize = "You already won Chatty Weapon!";
+				else {
+					gi.AddCommandString("give chatty_weapon");
+					prize = "You won Chatty Weapon! Chatty Weapon automatically applied.";
+				}
 			}
 		}
 		else {

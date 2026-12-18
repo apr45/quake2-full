@@ -2418,13 +2418,56 @@ tank commander's head
 		/* icon */		"a_grenades",
 		/* pickup */	"Pie",
 		/* width */		3,
-		1,
+		10,
 		"pie",
 		IT_AMMO | IT_WEAPON,
 		WEAP_GRENADES,
 		NULL,
 		AMMO_PIE,
 		/* precache */ "weapons/hgrent1a.wav weapons/hgrena1b.wav weapons/hgrenc1b.wav weapons/hgrenb1a.wav weapons/hgrenb2a.wav "
+	},
+
+	// cotton candy raygun
+	{
+		"weapon_raygun",
+		Pickup_Weapon,
+		Use_Weapon,
+		NULL,
+		Weapon_BFG,
+		"misc/w_pkup.wav",
+		"models/weapons/g_bfg/tris.md2", EF_ROTATE,
+		"models/weapons/v_bfg/tris.md2",
+		/* icon */		"w_bfg",
+		/* pickup */	"Raygun",
+		0,
+		1,
+		"CottonCandy",
+		IT_WEAPON | IT_STAY_COOP,
+		WEAP_BFG,
+		NULL,
+		0,
+		/* precache */ "sprites/s_bfg1.sp2 sprites/s_bfg2.sp2 sprites/s_bfg3.sp2 weapons/bfg__f1y.wav weapons/bfg__l1a.wav weapons/bfg__x1b.wav weapons/bfg_hum.wav"
+	},
+
+	{
+		"ammo_cottoncandy",
+		Pickup_Ammo,
+		NULL,
+		Drop_Ammo,
+		NULL,
+		"misc/am_pkup.wav",
+		"models/items/ammo/cells/medium/tris.md2", 0,
+		NULL,
+		/* icon */		"a_cells",
+		/* pickup */	"CottonCandy",
+		/* width */		3,
+		100,
+		NULL,
+		IT_AMMO,
+		0,
+		NULL,
+		AMMO_CELLS,
+		/* precache */ ""
 	},
 
 	// end of list marker
